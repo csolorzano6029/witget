@@ -17,7 +17,7 @@
 
     <Window.ContextMenu>
         <ContextMenu x:Name="WidgetContextMenu"
-                     MinWidth="245"
+                     MinWidth="260"
                      Opened="WidgetContextMenu_Opened">
             <MenuItem x:Name="ToggleMuteMenuItem"
                       Header="🎙️ Mutear micrófono (Ctrl+Shift+M)"
@@ -70,6 +70,42 @@
                           IsChecked="False"
                           StaysOpenOnClick="True"
                           Click="VoiceEffectMenuItem_Click"/>
+                <Separator/>
+                <MenuItem x:Name="EffectSideBarsMenuItem"
+                          Header="📊 Barras Ecualizador (Lateral)"
+                          Tag="SideBars"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="VoiceEffectMenuItem_Click"/>
+                <MenuItem x:Name="EffectRadialBarsMenuItem"
+                          Header="🎛️ Espectro Circular (36 barras)"
+                          Tag="RadialBars"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="VoiceEffectMenuItem_Click"/>
+                <MenuItem x:Name="EffectOrbitArcsMenuItem"
+                          Header="🌀 Órbita Neón (Arcos giratorios)"
+                          Tag="OrbitArcs"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="VoiceEffectMenuItem_Click"/>
+                <MenuItem x:Name="EffectDoubleBeatMenuItem"
+                          Header="💓 Latido Doble (Pulso)"
+                          Tag="DoubleBeat"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="VoiceEffectMenuItem_Click"/>
+                <MenuItem x:Name="EffectSegmentedRingMenuItem"
+                          Header="⚡ Anillo Segmentado (HUD)"
+                          Tag="SegmentedRing"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="VoiceEffectMenuItem_Click"/>
             </MenuItem>
 
             <MenuItem x:Name="GlobalHotkeyMenuItem"
@@ -79,8 +115,56 @@
                       StaysOpenOnClick="True"
                       Click="GlobalHotkeyMenuItem_Click"/>
 
+            <Separator/>
+
+            <MenuItem x:Name="DesignsMenuItem"
+                      Header="🧩 Diseño del widget">
+                <MenuItem x:Name="DesignClassicCircleMenuItem"
+                          Header="⭕ Circular Clásico (K688)"
+                          Tag="ClassicCircle"
+                          IsCheckable="True"
+                          IsChecked="True"
+                          StaysOpenOnClick="True"
+                          Click="DesignMenuItem_Click"/>
+                <MenuItem x:Name="DesignAuraMinimalMenuItem"
+                          Header="🌊 Anillo Minimal (Solo ícono)"
+                          Tag="AuraMinimal"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="DesignMenuItem_Click"/>
+                <MenuItem x:Name="DesignCapsulePillMenuItem"
+                          Header="💊 Cápsula Compacta (Dynamic)"
+                          Tag="CapsulePill"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="DesignMenuItem_Click"/>
+                <MenuItem x:Name="DesignHexCyberMenuItem"
+                          Header="⬡ Hexágono Gamer (HUD)"
+                          Tag="HexCyber"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="DesignMenuItem_Click"/>
+                <MenuItem x:Name="DesignSquircleDeckMenuItem"
+                          Header="🔲 Botón Stream Deck"
+                          Tag="SquircleDeck"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="DesignMenuItem_Click"/>
+                <MenuItem x:Name="DesignStudioBadgeMenuItem"
+                          Header="🎙️ Placa On-Air (Estudio)"
+                          Tag="StudioBadge"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="DesignMenuItem_Click"/>
+            </MenuItem>
+
             <MenuItem x:Name="ThemesMenuItem"
-                      Header="🎨 Tema visual">
+                      Header="🎨 Color / Tema">
                 <MenuItem x:Name="ThemeK688GlassMenuItem"
                           Header="💚 K688 Cristal (Clásico)"
                           Tag="K688Glass"
@@ -123,14 +207,64 @@
                           IsChecked="False"
                           StaysOpenOnClick="True"
                           Click="ThemeMenuItem_Click"/>
+                <MenuItem x:Name="ThemeTransparentMinimalMenuItem"
+                          Header="🫧 Transparente (Sin fondo)"
+                          Tag="TransparentMinimal"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="ThemeMenuItem_Click"/>
+                <Separator/>
+                <MenuItem x:Name="ThemeSakuraPinkMenuItem"
+                          Header="🌸 Sakura Neón"
+                          Tag="SakuraPink"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="ThemeMenuItem_Click"/>
+                <MenuItem x:Name="ThemeAmethystVioletMenuItem"
+                          Header="💜 Amatista Galaxia"
+                          Tag="AmethystViolet"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="ThemeMenuItem_Click"/>
+                <MenuItem x:Name="ThemeLavaOrangeMenuItem"
+                          Header="🔥 Fénix Lava"
+                          Tag="LavaOrange"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="ThemeMenuItem_Click"/>
+                <MenuItem x:Name="ThemeArcticIceMenuItem"
+                          Header="🧊 Ártico Hielo"
+                          Tag="ArcticIce"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="ThemeMenuItem_Click"/>
+                <MenuItem x:Name="ThemeEmeraldMatrixMenuItem"
+                          Header="🌿 Esmeralda Matrix"
+                          Tag="EmeraldMatrix"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="ThemeMenuItem_Click"/>
             </MenuItem>
+
+            <MenuItem x:Name="TransparentBgMenuItem"
+                      Header="🪟 Sin fondo (Transparente)"
+                      IsCheckable="True"
+                      IsChecked="False"
+                      StaysOpenOnClick="True"
+                      Click="TransparentBgMenuItem_Click"/>
 
             <Separator/>
 
             <!-- Slider de Opacidad -->
             <MenuItem StaysOpenOnClick="True">
                 <MenuItem.Header>
-                    <StackPanel Width="200" Margin="0,2">
+                    <StackPanel Width="205" Margin="0,2">
                         <Grid Margin="0,0,0,4">
                             <TextBlock Text="🔆 Opacidad" FontWeight="SemiBold"/>
                             <TextBlock x:Name="OpacityValueText" Text="96%" HorizontalAlignment="Right" Foreground="#666"/>
@@ -148,7 +282,7 @@
             <!-- Slider de Tamaño -->
             <MenuItem StaysOpenOnClick="True">
                 <MenuItem.Header>
-                    <StackPanel Width="200" Margin="0,2">
+                    <StackPanel Width="205" Margin="0,2">
                         <Grid Margin="0,0,0,4">
                             <TextBlock Text="🔍 Tamaño" FontWeight="SemiBold"/>
                             <TextBlock x:Name="ScaleValueText" Text="100%" HorizontalAlignment="Right" Foreground="#666"/>
@@ -188,318 +322,633 @@
         </ContextMenu>
     </Window.ContextMenu>
 
-    <!-- Margen exterior para que las ondas y el halo luminoso no se recorten -->
-    <Grid x:Name="RootContainer" Margin="68,64,68,54" Background="Transparent">
+    <!-- Margen exterior para que ondas y barras laterales no se recorten -->
+    <Grid x:Name="RootContainer" Margin="72,68,72,58" Background="Transparent">
         <Grid.LayoutTransform>
             <ScaleTransform x:Name="WidgetScaleTransform" ScaleX="1.0" ScaleY="1.0"/>
         </Grid.LayoutTransform>
 
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-            <Grid x:Name="ButtonSurface"
-                  Width="168"
-                  Height="168"
-                  Cursor="Hand"
-                  Background="Transparent"
-                  RenderTransformOrigin="0.5,0.5"
-                  MouseLeftButtonDown="ButtonSurface_MouseLeftButtonDown"
-                  MouseMove="ButtonSurface_MouseMove"
-                  MouseLeftButtonUp="ButtonSurface_MouseLeftButtonUp"
-                  MouseLeave="ButtonSurface_MouseLeave"
-                  LostMouseCapture="ButtonSurface_LostMouseCapture"
-                  MouseEnter="ButtonSurface_MouseEnter">
-                <Grid.RenderTransform>
-                    <ScaleTransform x:Name="PressScaleTransform" ScaleX="1.0" ScaleY="1.0"/>
-                </Grid.RenderTransform>
+            <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-                <!-- Capas exclusivas del tema Aura Ondas -->
-                <Grid x:Name="AuraWaveVisuals"
-                      Visibility="Collapsed"
-                      IsHitTestVisible="False">
-                    <Ellipse x:Name="AuraOuterThinRing"
-                             Width="190"
-                             Height="190"
-                             Margin="-11"
-                             Stroke="#605AFAC4"
-                             StrokeThickness="1.5"
-                             Opacity="0.38"/>
-                </Grid>
+                <!-- Ecualizador lateral izquierdo -->
+                <StackPanel x:Name="LeftSideEq"
+                            Grid.Column="0"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Margin="0,0,14,0"
+                            Height="56"
+                            Visibility="Collapsed"
+                            IsHitTestVisible="False"/>
 
-            <!-- Aura radial difusa (para Aura Resplandor y Halo + Onda Única) -->
-            <Ellipse x:Name="SoftAuraEllipse"
-                     Width="168"
-                     Height="168"
-                     Opacity="0"
-                     RenderTransformOrigin="0.5,0.5"
-                     IsHitTestVisible="False">
-                <Ellipse.RenderTransform>
-                    <ScaleTransform x:Name="SoftAuraScale" ScaleX="1.0" ScaleY="1.0"/>
-                </Ellipse.RenderTransform>
-                <Ellipse.Fill>
-                    <RadialGradientBrush>
-                        <GradientStop Color="#CC22E588" Offset="0.0"/>
-                        <GradientStop Color="#6622E588" Offset="0.58"/>
-                        <GradientStop Color="#1822E588" Offset="0.82"/>
-                        <GradientStop Color="#0022E588" Offset="1.0"/>
-                    </RadialGradientBrush>
-                </Ellipse.Fill>
-            </Ellipse>
+                <!-- Superficie interactiva central -->
+                <Grid x:Name="ButtonSurface"
+                      Grid.Column="1"
+                      Cursor="Hand"
+                      Background="Transparent"
+                      RenderTransformOrigin="0.5,0.5"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      MouseLeftButtonDown="ButtonSurface_MouseLeftButtonDown"
+                      MouseMove="ButtonSurface_MouseMove"
+                      MouseLeftButtonUp="ButtonSurface_MouseLeftButtonUp"
+                      MouseLeave="ButtonSurface_MouseLeave"
+                      LostMouseCapture="ButtonSurface_LostMouseCapture"
+                      MouseEnter="ButtonSurface_MouseEnter">
+                    <Grid.RenderTransform>
+                        <ScaleTransform x:Name="PressScaleTransform" ScaleX="1.0" ScaleY="1.0"/>
+                    </Grid.RenderTransform>
 
-            <!-- Ondas acústicas concéntricas al hablar (4 anillos reutilizables) -->
-            <Ellipse x:Name="WaveRing4"
-                     Width="168"
-                     Height="168"
-                     Stroke="#66FFB4"
-                     StrokeThickness="1.35"
-                     Opacity="0"
-                     RenderTransformOrigin="0.5,0.5"
-                     IsHitTestVisible="False">
-                <Ellipse.RenderTransform>
-                    <ScaleTransform x:Name="WaveRing4Scale" ScaleX="1.0" ScaleY="1.0"/>
-                </Ellipse.RenderTransform>
-            </Ellipse>
+                    <!-- Capas exclusivas de anillo fino exterior (AuraMinimal + AuraWave) -->
+                    <Grid x:Name="AuraWaveVisuals"
+                          Visibility="Collapsed"
+                          IsHitTestVisible="False">
+                        <Ellipse x:Name="AuraOuterThinRing"
+                                 Width="190"
+                                 Height="190"
+                                 Margin="-11"
+                                 Stroke="#605AFAC4"
+                                 StrokeThickness="1.5"
+                                 Opacity="0.38"/>
+                    </Grid>
 
-            <Ellipse x:Name="WaveRing3"
-                     Width="168"
-                     Height="168"
-                     Stroke="#66FFB4"
-                     StrokeThickness="1.35"
-                     Opacity="0"
-                     RenderTransformOrigin="0.5,0.5"
-                     IsHitTestVisible="False">
-                <Ellipse.RenderTransform>
-                    <ScaleTransform x:Name="WaveRing3Scale" ScaleX="1.0" ScaleY="1.0"/>
-                </Ellipse.RenderTransform>
-            </Ellipse>
+                    <!-- Espectro circular (36 barras simétricas) -->
+                    <Canvas x:Name="RadialBarsCanvas"
+                            Width="280"
+                            Height="280"
+                            Margin="-56"
+                            Opacity="0"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            IsHitTestVisible="False"/>
 
-            <Ellipse x:Name="WaveRing2"
-                     Width="168"
-                     Height="168"
-                     Stroke="#CC22E588"
-                     StrokeThickness="2.0"
-                     Opacity="0"
-                     RenderTransformOrigin="0.5,0.5"
-                     IsHitTestVisible="False">
-                <Ellipse.RenderTransform>
-                    <ScaleTransform x:Name="WaveRing2Scale" ScaleX="1.0" ScaleY="1.0"/>
-                </Ellipse.RenderTransform>
-            </Ellipse>
+                    <!-- Órbita neón (arcos giratorios concéntricos) -->
+                    <Canvas x:Name="OrbitArcsCanvas"
+                            Width="280"
+                            Height="280"
+                            Margin="-56"
+                            Opacity="0"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            IsHitTestVisible="False">
+                        <Path x:Name="OrbitArcInner"
+                              Data="M 77.4,64.9 A 98,98 0 0 1 202.6,64.9 M 202.6,215.1 A 98,98 0 0 1 77.4,215.1"
+                              Stroke="#66FFB4"
+                              StrokeThickness="3.2"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round">
+                            <Path.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="OrbitInnerScale" CenterX="140" CenterY="140" ScaleX="1.0" ScaleY="1.0"/>
+                                    <RotateTransform x:Name="OrbitInnerRotate" CenterX="140" CenterY="140" Angle="0"/>
+                                </TransformGroup>
+                            </Path.RenderTransform>
+                        </Path>
+                        <Path x:Name="OrbitArcOuter"
+                              Data="M 64.1,49.6 A 118,118 0 0 1 215.9,49.6 M 215.9,230.4 A 118,118 0 0 1 64.1,230.4"
+                              Stroke="#22E588"
+                              StrokeThickness="2.2"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round">
+                            <Path.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="OrbitOuterScale" CenterX="140" CenterY="140" ScaleX="1.0" ScaleY="1.0"/>
+                                    <RotateTransform x:Name="OrbitOuterRotate" CenterX="140" CenterY="140" Angle="0"/>
+                                </TransformGroup>
+                            </Path.RenderTransform>
+                        </Path>
+                    </Canvas>
 
-            <Ellipse x:Name="WaveRing1"
-                     Width="168"
-                     Height="168"
-                     Stroke="#66FFB4"
-                     StrokeThickness="2.2"
-                     Opacity="0"
-                     RenderTransformOrigin="0.5,0.5"
-                     IsHitTestVisible="False">
-                <Ellipse.RenderTransform>
-                    <ScaleTransform x:Name="WaveRing1Scale" ScaleX="1.0" ScaleY="1.0"/>
-                </Ellipse.RenderTransform>
-                <Ellipse.Effect>
-                    <DropShadowEffect x:Name="WaveRing1Glow"
-                                      Color="#22E588"
-                                      BlurRadius="10"
-                                      ShadowDepth="0"
-                                      Opacity="0.7"/>
-                </Ellipse.Effect>
-            </Ellipse>
+                    <!-- Anillo segmentado HUD -->
+                    <Grid x:Name="SegmentedHudGrid"
+                          Width="280"
+                          Height="280"
+                          Margin="-56"
+                          Opacity="0"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          IsHitTestVisible="False">
+                        <Ellipse x:Name="SegmentedRingInner"
+                                 Width="200"
+                                 Height="200"
+                                 Stroke="#66FFB4"
+                                 StrokeThickness="2.4"
+                                 StrokeDashArray="5,3.5"
+                                 RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="SegInnerScale" ScaleX="1.0" ScaleY="1.0"/>
+                                    <RotateTransform x:Name="SegInnerRotate" Angle="0"/>
+                                </TransformGroup>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                        <Ellipse x:Name="SegmentedRingOuter"
+                                 Width="232"
+                                 Height="232"
+                                 Stroke="#22E588"
+                                 StrokeThickness="1.8"
+                                 StrokeDashArray="3,4"
+                                 RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="SegOuterScale" ScaleX="1.0" ScaleY="1.0"/>
+                                    <RotateTransform x:Name="SegOuterRotate" Angle="0"/>
+                                </TransformGroup>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                    </Grid>
 
-            <!-- Halo exterior suave -->
-            <Ellipse x:Name="AmbientGlowEllipse"
-                     Width="168"
-                     Height="168"
-                     Fill="#01000000"
-                     Stroke="#5522E588"
-                     StrokeThickness="2">
-                <Ellipse.Effect>
-                    <DropShadowEffect x:Name="OuterGlowEffect"
-                                      Color="#22E588"
-                                      BlurRadius="26"
-                                      ShadowDepth="0"
-                                      Opacity="0.48"/>
-                </Ellipse.Effect>
-            </Ellipse>
-
-            <!-- Cuerpo circular de vidrio esmerilado -->
-            <Border x:Name="GlassBody"
-                    Width="168"
-                    Height="168"
-                    CornerRadius="84"
-                    BorderThickness="1.8">
-                <Border.BorderBrush>
-                    <LinearGradientBrush StartPoint="0.1,0.0" EndPoint="0.9,1.0">
-                        <GradientStop Color="#AAFFFFFF" Offset="0.0"/>
-                        <GradientStop Color="#44D8F8FF" Offset="0.35"/>
-                        <GradientStop Color="#22FFFFFF" Offset="0.7"/>
-                        <GradientStop Color="#66A0ECFF" Offset="1.0"/>
-                    </LinearGradientBrush>
-                </Border.BorderBrush>
-                <Border.Background>
-                    <RadialGradientBrush Center="0.35,0.28" GradientOrigin="0.30,0.22" RadiusX="0.78" RadiusY="0.78">
-                        <GradientStop Color="#C43A4652" Offset="0.0"/>
-                        <GradientStop Color="#D01F2832" Offset="0.42"/>
-                        <GradientStop Color="#E012171E" Offset="0.82"/>
-                        <GradientStop Color="#EA0C1016" Offset="1.0"/>
-                    </RadialGradientBrush>
-                </Border.Background>
-                <Border.Effect>
-                    <DropShadowEffect Color="#000000" BlurRadius="20" ShadowDepth="5" Opacity="0.55"/>
-                </Border.Effect>
-
-                <Grid Width="164.4" Height="164.4">
-                    <Grid.Clip>
-                        <EllipseGeometry Center="82.2,82.2" RadiusX="82.2" RadiusY="82.2"/>
-                    </Grid.Clip>
-
-                    <!-- Reflejo diagonal de cristal -->
-                    <Path x:Name="GlassReflectionPath" Data="M 0,0 L 130,0 L 50,164.4 L 0,164.4 Z" IsHitTestVisible="False">
-                        <Path.Fill>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0.85,0.85">
-                                <GradientStop Color="#30FFFFFF" Offset="0.0"/>
-                                <GradientStop Color="#14FFFFFF" Offset="0.48"/>
-                                <GradientStop Color="#00FFFFFF" Offset="1.0"/>
-                            </LinearGradientBrush>
-                        </Path.Fill>
-                    </Path>
-
-                    <!-- Borde interior suave -->
-                    <Ellipse x:Name="InnerBorderEllipse"
-                             Width="160" Height="160"
-                             Stroke="#22FFFFFF"
-                             StrokeThickness="1"
-                             IsHitTestVisible="False"/>
-
-                    <!-- Pista base del anillo -->
-                    <Ellipse x:Name="RingTrackEllipse"
-                             Width="144" Height="144"
-                             Stroke="#22FFFFFF"
-                             StrokeThickness="5.5"
-                             IsHitTestVisible="False"/>
-
-                    <!-- Anillo luminoso difuminado (LED virtual del K688) -->
-                    <Ellipse x:Name="RingGlowEllipse"
-                             Width="144"
-                             Height="144"
-                             Stroke="#CC22E588"
-                             StrokeThickness="8.5"
+                    <!-- Aura radial difusa -->
+                    <Ellipse x:Name="SoftAuraEllipse"
+                             Width="168"
+                             Height="168"
+                             Opacity="0"
+                             RenderTransformOrigin="0.5,0.5"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center"
                              IsHitTestVisible="False">
-                        <Ellipse.Effect>
-                            <BlurEffect Radius="10"/>
-                        </Ellipse.Effect>
+                        <Ellipse.RenderTransform>
+                            <ScaleTransform x:Name="SoftAuraScale" ScaleX="1.0" ScaleY="1.0"/>
+                        </Ellipse.RenderTransform>
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#CC22E588" Offset="0.0"/>
+                                <GradientStop Color="#6622E588" Offset="0.58"/>
+                                <GradientStop Color="#1822E588" Offset="0.82"/>
+                                <GradientStop Color="#0022E588" Offset="1.0"/>
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
                     </Ellipse>
 
-                    <!-- Anillo principal nítido -->
-                    <Ellipse x:Name="RingCoreEllipse"
-                             Width="144"
-                             Height="144"
-                             Stroke="#66FFB4"
-                             StrokeThickness="4.5"
-                             IsHitTestVisible="False"/>
+                    <!-- 4 ondas concéntricas adaptables a cualquier forma (Border) -->
+                    <Border x:Name="WaveRing4"
+                            Width="168"
+                            Height="168"
+                            CornerRadius="84"
+                            Background="Transparent"
+                            BorderBrush="#66FFB4"
+                            BorderThickness="1.35"
+                            Opacity="0"
+                            RenderTransformOrigin="0.5,0.5"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            IsHitTestVisible="False">
+                        <Border.RenderTransform>
+                            <ScaleTransform x:Name="WaveRing4Scale" ScaleX="1.0" ScaleY="1.0"/>
+                        </Border.RenderTransform>
+                    </Border>
 
-                    <!-- Icono central y estado -->
-                    <StackPanel x:Name="CenterContentPanel"
-                                VerticalAlignment="Center"
-                                HorizontalAlignment="Center"
-                                Margin="0,4,0,0"
-                                IsHitTestVisible="False">
-                        <Viewbox x:Name="MicIconViewbox" Width="48" Height="48" HorizontalAlignment="Center">
-                            <Canvas Width="48" Height="48">
-                                <!-- Cápsula del micrófono -->
-                                <Rectangle x:Name="MicCapsuleShape"
-                                           Canvas.Left="17"
-                                           Canvas.Top="6"
-                                           Width="14"
-                                           Height="21"
-                                           RadiusX="7"
-                                           RadiusY="7"
-                                           Fill="#E8FFF3"/>
+                    <Border x:Name="WaveRing3"
+                            Width="168"
+                            Height="168"
+                            CornerRadius="84"
+                            Background="Transparent"
+                            BorderBrush="#66FFB4"
+                            BorderThickness="1.35"
+                            Opacity="0"
+                            RenderTransformOrigin="0.5,0.5"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            IsHitTestVisible="False">
+                        <Border.RenderTransform>
+                            <ScaleTransform x:Name="WaveRing3Scale" ScaleX="1.0" ScaleY="1.0"/>
+                        </Border.RenderTransform>
+                    </Border>
 
-                                <!-- Arco de soporte -->
-                                <Path x:Name="MicCradlePath"
-                                      Data="M 11,22 A 13,13 0 0 0 37,22"
-                                      Stroke="#E8FFF3"
-                                      StrokeThickness="3"
-                                      StrokeStartLineCap="Round"
-                                      StrokeEndLineCap="Round"/>
+                    <Border x:Name="WaveRing2"
+                            Width="168"
+                            Height="168"
+                            CornerRadius="84"
+                            Background="Transparent"
+                            BorderBrush="#CC22E588"
+                            BorderThickness="2.0"
+                            Opacity="0"
+                            RenderTransformOrigin="0.5,0.5"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            IsHitTestVisible="False">
+                        <Border.RenderTransform>
+                            <ScaleTransform x:Name="WaveRing2Scale" ScaleX="1.0" ScaleY="1.0"/>
+                        </Border.RenderTransform>
+                    </Border>
 
-                                <!-- Pedestal vertical -->
-                                <Line x:Name="MicStemLine"
-                                      X1="24" Y1="35"
-                                      X2="24" Y2="42"
-                                      Stroke="#E8FFF3"
-                                      StrokeThickness="3"
-                                      StrokeStartLineCap="Round"
-                                      StrokeEndLineCap="Round"/>
+                    <Border x:Name="WaveRing1"
+                            Width="168"
+                            Height="168"
+                            CornerRadius="84"
+                            Background="Transparent"
+                            BorderBrush="#66FFB4"
+                            BorderThickness="2.2"
+                            Opacity="0"
+                            RenderTransformOrigin="0.5,0.5"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            IsHitTestVisible="False">
+                        <Border.RenderTransform>
+                            <ScaleTransform x:Name="WaveRing1Scale" ScaleX="1.0" ScaleY="1.0"/>
+                        </Border.RenderTransform>
+                    </Border>
 
-                                <!-- Base -->
-                                <Line x:Name="MicBaseLine"
-                                      X1="16" Y1="42"
-                                      X2="32" Y2="42"
-                                      Stroke="#E8FFF3"
-                                      StrokeThickness="3"
-                                      StrokeStartLineCap="Round"
-                                      StrokeEndLineCap="Round"/>
+                    <!-- 1 & 2. DISEÑO CIRCULAR CLÁSICO / ANILLO MINIMAL -->
+                    <Grid x:Name="DesignCircleRoot"
+                          Width="168"
+                          Height="168"
+                          Visibility="Visible">
+                        <Border x:Name="GlassBody"
+                                Width="168"
+                                Height="168"
+                                CornerRadius="84"
+                                BorderThickness="1.8">
+                            <Border.BorderBrush>
+                                <LinearGradientBrush StartPoint="0.1,0.0" EndPoint="0.9,1.0">
+                                    <GradientStop Color="#AAFFFFFF" Offset="0.0"/>
+                                    <GradientStop Color="#44D8F8FF" Offset="0.35"/>
+                                    <GradientStop Color="#22FFFFFF" Offset="0.7"/>
+                                    <GradientStop Color="#66A0ECFF" Offset="1.0"/>
+                                </LinearGradientBrush>
+                            </Border.BorderBrush>
+                            <Border.Background>
+                                <RadialGradientBrush Center="0.35,0.28" GradientOrigin="0.30,0.22" RadiusX="0.78" RadiusY="0.78">
+                                    <GradientStop Color="#C43A4652" Offset="0.0"/>
+                                    <GradientStop Color="#D01F2832" Offset="0.42"/>
+                                    <GradientStop Color="#E012171E" Offset="0.82"/>
+                                    <GradientStop Color="#EA0C1016" Offset="1.0"/>
+                                </RadialGradientBrush>
+                            </Border.Background>
 
-                                <!-- Barra diagonal de mute (halo oscuro detrás para contraste) -->
-                                <Path x:Name="MicSlashBackdrop"
-                                      Data="M 9,39 L 39,9"
-                                      Stroke="#E610151C"
-                                      StrokeThickness="6.5"
-                                      StrokeStartLineCap="Round"
-                                      StrokeEndLineCap="Round"
-                                      Visibility="Collapsed"/>
+                            <Grid Width="164.4" Height="164.4">
+                                <Grid.Clip>
+                                    <EllipseGeometry Center="82.2,82.2" RadiusX="82.2" RadiusY="82.2"/>
+                                </Grid.Clip>
 
-                                <!-- Barra diagonal de mute -->
-                                <Path x:Name="MicSlashPath"
-                                      Data="M 9,39 L 39,9"
-                                      Stroke="#FF5C70"
-                                      StrokeThickness="3.4"
-                                      StrokeStartLineCap="Round"
-                                      StrokeEndLineCap="Round"
-                                      Visibility="Collapsed"/>
-                            </Canvas>
-                        </Viewbox>
+                                <Path x:Name="GlassReflectionPath" Data="M 0,0 L 130,0 L 50,164.4 L 0,164.4 Z" IsHitTestVisible="False">
+                                    <Path.Fill>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0.85,0.85">
+                                            <GradientStop Color="#30FFFFFF" Offset="0.0"/>
+                                            <GradientStop Color="#14FFFFFF" Offset="0.48"/>
+                                            <GradientStop Color="#00FFFFFF" Offset="1.0"/>
+                                        </LinearGradientBrush>
+                                    </Path.Fill>
+                                </Path>
 
-                        <TextBlock x:Name="StatusText"
-                                   Text="ACTIVO"
-                                   Foreground="#E8FFF3"
-                                   FontSize="12.5"
-                                   FontWeight="Bold"
-                                   HorizontalAlignment="Center"
-                                   Margin="0,5,0,0">
-                            <TextBlock.Effect>
-                                <DropShadowEffect x:Name="StatusTextShadow" Color="#000000" BlurRadius="6" ShadowDepth="1" Opacity="0.5"/>
-                            </TextBlock.Effect>
-                        </TextBlock>
+                                <Ellipse x:Name="InnerBorderEllipse"
+                                         Width="160" Height="160"
+                                         Stroke="#22FFFFFF"
+                                         StrokeThickness="1"
+                                         IsHitTestVisible="False"/>
 
-                        <TextBlock x:Name="DeviceLabelText"
-                                   Text="FIFINE K688"
-                                   Foreground="#9AB0C4"
-                                   FontSize="9.5"
-                                   FontWeight="SemiBold"
-                                   HorizontalAlignment="Center"
-                                   MaxWidth="108"
-                                   TextTrimming="CharacterEllipsis"
-                                   Margin="0,1,0,0"/>
-                    </StackPanel>
+                                <Ellipse x:Name="RingTrackEllipse"
+                                         Width="144" Height="144"
+                                         Stroke="#22FFFFFF"
+                                         StrokeThickness="5.5"
+                                         IsHitTestVisible="False"/>
+
+                                <Ellipse x:Name="RingCoreEllipse"
+                                         Width="144"
+                                         Height="144"
+                                         Stroke="#66FFB4"
+                                         StrokeThickness="4.5"
+                                         IsHitTestVisible="False"/>
+
+                                <StackPanel x:Name="CenterContentPanel"
+                                            VerticalAlignment="Center"
+                                            HorizontalAlignment="Center"
+                                            Margin="0,4,0,0"
+                                            IsHitTestVisible="False">
+                                    <Viewbox x:Name="MicIconViewbox" Width="48" Height="48" HorizontalAlignment="Center">
+                                        <Canvas Width="48" Height="48">
+                                            <Rectangle x:Name="MicCapsuleShape"
+                                                       Canvas.Left="17"
+                                                       Canvas.Top="6"
+                                                       Width="14"
+                                                       Height="21"
+                                                       RadiusX="7"
+                                                       RadiusY="7"
+                                                       Fill="#E8FFF3"/>
+                                            <Path x:Name="MicCradlePath"
+                                                  Data="M 11,22 A 13,13 0 0 0 37,22"
+                                                  Stroke="#E8FFF3"
+                                                  StrokeThickness="3"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"/>
+                                            <Line x:Name="MicStemLine"
+                                                  X1="24" Y1="35"
+                                                  X2="24" Y2="42"
+                                                  Stroke="#E8FFF3"
+                                                  StrokeThickness="3"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"/>
+                                            <Line x:Name="MicBaseLine"
+                                                  X1="16" Y1="42"
+                                                  X2="32" Y2="42"
+                                                  Stroke="#E8FFF3"
+                                                  StrokeThickness="3"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"/>
+                                            <Path x:Name="MicSlashBackdrop"
+                                                  Data="M 9,39 L 39,9"
+                                                  Stroke="#E610151C"
+                                                  StrokeThickness="6.5"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  Visibility="Collapsed"/>
+                                            <Path x:Name="MicSlashPath"
+                                                  Data="M 9,39 L 39,9"
+                                                  Stroke="#FF5C70"
+                                                  StrokeThickness="3.4"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  Visibility="Collapsed"/>
+                                        </Canvas>
+                                    </Viewbox>
+
+                                    <TextBlock x:Name="StatusText"
+                                               Text="ACTIVO"
+                                               Foreground="#E8FFF3"
+                                               FontSize="12.5"
+                                               FontWeight="Bold"
+                                               HorizontalAlignment="Center"
+                                               Margin="0,5,0,0">
+                                        <TextBlock.Effect>
+                                            <DropShadowEffect x:Name="StatusTextShadow" Color="#000000" BlurRadius="6" ShadowDepth="1" Opacity="0.5"/>
+                                        </TextBlock.Effect>
+                                    </TextBlock>
+
+                                    <TextBlock x:Name="DeviceLabelText"
+                                               Text="FIFINE K688"
+                                               Foreground="#9AB0C4"
+                                               FontSize="9.5"
+                                               FontWeight="SemiBold"
+                                               HorizontalAlignment="Center"
+                                               MaxWidth="108"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,1,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- 3. DISEÑO CÁPSULA COMPACTA (DYNAMIC PILL) -->
+                    <Grid x:Name="DesignCapsuleRoot"
+                          Width="236"
+                          Height="68"
+                          Visibility="Collapsed">
+                        <Border x:Name="CapsuleBody"
+                                Width="236"
+                                Height="68"
+                                CornerRadius="34"
+                                BorderThickness="2"
+                                BorderBrush="#66FFB4"
+                                Background="#D812171E">
+                            <Grid Margin="10,0,16,0" IsHitTestVisible="False">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Badge circular izquierdo -->
+                                <Border x:Name="CapsuleIconBadge"
+                                        Grid.Column="0"
+                                        Width="46"
+                                        Height="46"
+                                        CornerRadius="23"
+                                        BorderThickness="2"
+                                        BorderBrush="#66FFB4"
+                                        Background="#2222E588">
+                                    <Viewbox Width="26" Height="26" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Canvas Width="48" Height="48">
+                                            <Rectangle x:Name="CapsuleMicCapsule" Canvas.Left="17" Canvas.Top="6" Width="14" Height="21" RadiusX="7" RadiusY="7" Fill="#E8FFF3"/>
+                                            <Path x:Name="CapsuleMicCradle" Data="M 11,22 A 13,13 0 0 0 37,22" Stroke="#E8FFF3" StrokeThickness="3.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                            <Line x:Name="CapsuleMicStem" X1="24" Y1="35" X2="24" Y2="42" Stroke="#E8FFF3" StrokeThickness="3.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                            <Line x:Name="CapsuleMicBase" X1="16" Y1="42" X2="32" Y2="42" Stroke="#E8FFF3" StrokeThickness="3.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                            <Path x:Name="CapsuleMicSlash" Data="M 9,9 L 39,39" Stroke="#FF5C70" StrokeThickness="4.0" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                </Border>
+
+                                <!-- Texto central -->
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,8,0">
+                                    <TextBlock x:Name="CapsuleStatusText"
+                                               Text="ACTIVO"
+                                               Foreground="#66FFB4"
+                                               FontSize="13.5"
+                                               FontWeight="Bold"/>
+                                    <TextBlock x:Name="CapsuleDeviceText"
+                                               Text="FIFINE K688"
+                                               Foreground="#9AB0C4"
+                                               FontSize="9.5"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+
+                                <!-- Mini ecualizador inline de 5 barras -->
+                                <StackPanel Grid.Column="2"
+                                            Orientation="Horizontal"
+                                            VerticalAlignment="Center"
+                                            Height="26">
+                                    <Rectangle x:Name="CapsuleEqBar0" Width="3.5" Height="8" RadiusX="1.8" RadiusY="1.8" Fill="#66FFB4" VerticalAlignment="Center" Margin="0,0,2.5,0"/>
+                                    <Rectangle x:Name="CapsuleEqBar1" Width="3.5" Height="13" RadiusX="1.8" RadiusY="1.8" Fill="#66FFB4" VerticalAlignment="Center" Margin="0,0,2.5,0"/>
+                                    <Rectangle x:Name="CapsuleEqBar2" Width="3.5" Height="18" RadiusX="1.8" RadiusY="1.8" Fill="#66FFB4" VerticalAlignment="Center" Margin="0,0,2.5,0"/>
+                                    <Rectangle x:Name="CapsuleEqBar3" Width="3.5" Height="13" RadiusX="1.8" RadiusY="1.8" Fill="#66FFB4" VerticalAlignment="Center" Margin="0,0,2.5,0"/>
+                                    <Rectangle x:Name="CapsuleEqBar4" Width="3.5" Height="8" RadiusX="1.8" RadiusY="1.8" Fill="#66FFB4" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- 4. DISEÑO HEXÁGONO GAMER (HUD) -->
+                    <Grid x:Name="DesignHexRoot"
+                          Width="176"
+                          Height="176"
+                          Visibility="Collapsed">
+                        <Polygon x:Name="HexBgPolygon"
+                                 Points="88,6 159,47 159,129 88,170 17,129 17,47"
+                                 Fill="#E012171E"
+                                 Stroke="#44FFFFFF"
+                                 StrokeThickness="1.8"
+                                 StrokeLineJoin="Round"/>
+                        <Polygon x:Name="HexRingPolygon"
+                                 Points="88,17 149,52 149,124 88,159 27,124 27,52"
+                                 Fill="Transparent"
+                                 Stroke="#66FFB4"
+                                 StrokeThickness="3.8"
+                                 StrokeLineJoin="Round"
+                                 IsHitTestVisible="False"/>
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+                            <Viewbox Width="50" Height="50" HorizontalAlignment="Center">
+                                <Canvas Width="48" Height="48">
+                                    <Rectangle x:Name="HexMicCapsule" Canvas.Left="17" Canvas.Top="6" Width="14" Height="21" RadiusX="7" RadiusY="7" Fill="#E8FFF3"/>
+                                    <Path x:Name="HexMicCradle" Data="M 11,22 A 13,13 0 0 0 37,22" Stroke="#E8FFF3" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                    <Line x:Name="HexMicStem" X1="24" Y1="35" X2="24" Y2="42" Stroke="#E8FFF3" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                    <Line x:Name="HexMicBase" X1="16" Y1="42" X2="32" Y2="42" Stroke="#E8FFF3" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                    <Path x:Name="HexMicSlash" Data="M 9,9 L 39,39" Stroke="#FF5C70" StrokeThickness="3.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed"/>
+                                </Canvas>
+                            </Viewbox>
+                            <TextBlock x:Name="HexStatusText"
+                                       Text="ON AIR"
+                                       Foreground="#66FFB4"
+                                       FontSize="12"
+                                       FontWeight="Bold"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- 5. DISEÑO BOTÓN STREAM DECK (SQUIRCLE) -->
+                    <Grid x:Name="DesignDeckRoot"
+                          Width="152"
+                          Height="152"
+                          Visibility="Collapsed">
+                        <Border x:Name="DeckBody"
+                                Width="152"
+                                Height="152"
+                                CornerRadius="28"
+                                BorderThickness="2.4"
+                                BorderBrush="#66FFB4"
+                                Background="#E2141A22">
+                            <Grid IsHitTestVisible="False">
+                                <Border x:Name="DeckInnerBevel"
+                                        Margin="8"
+                                        CornerRadius="21"
+                                        BorderThickness="1.2"
+                                        BorderBrush="#22FFFFFF"/>
+
+                                <!-- LED indicador en esquina superior derecha -->
+                                <Ellipse x:Name="DeckLedDot"
+                                         Width="10"
+                                         Height="10"
+                                         Fill="#66FFB4"
+                                         HorizontalAlignment="Right"
+                                         VerticalAlignment="Top"
+                                         Margin="0,16,16,0"/>
+
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,4,0,0">
+                                    <Viewbox Width="54" Height="54" HorizontalAlignment="Center">
+                                        <Canvas Width="48" Height="48">
+                                            <Rectangle x:Name="DeckMicCapsule" Canvas.Left="17" Canvas.Top="6" Width="14" Height="21" RadiusX="7" RadiusY="7" Fill="#E8FFF3"/>
+                                            <Path x:Name="DeckMicCradle" Data="M 11,22 A 13,13 0 0 0 37,22" Stroke="#E8FFF3" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                            <Line x:Name="DeckMicStem" X1="24" Y1="35" X2="24" Y2="42" Stroke="#E8FFF3" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                            <Line x:Name="DeckMicBase" X1="16" Y1="42" X2="32" Y2="42" Stroke="#E8FFF3" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                            <Path x:Name="DeckMicSlash" Data="M 9,9 L 39,39" Stroke="#FF5C70" StrokeThickness="3.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock x:Name="DeckStatusText"
+                                               Text="MIC ON"
+                                               Foreground="#66FFB4"
+                                               FontSize="12"
+                                               FontWeight="Bold"
+                                               HorizontalAlignment="Center"
+                                               Margin="0,7,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- 6. DISEÑO PLACA ON-AIR (ESTUDIO) -->
+                    <Grid x:Name="DesignStudioRoot"
+                          Width="224"
+                          Height="78"
+                          Visibility="Collapsed">
+                        <Border x:Name="StudioBody"
+                                Width="224"
+                                Height="78"
+                                CornerRadius="16"
+                                BorderThickness="1.8"
+                                BorderBrush="#66FFB4"
+                                Background="#E0131922">
+                            <Grid Margin="12,10,14,10" IsHitTestVisible="False">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <Grid Grid.Row="0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border x:Name="StudioLedStrip"
+                                            Grid.Column="0"
+                                            Width="5"
+                                            Height="36"
+                                            CornerRadius="2.5"
+                                            Background="#66FFB4"
+                                            VerticalAlignment="Center"
+                                            Margin="0,0,10,0"/>
+
+                                    <Viewbox Grid.Column="1" Width="34" Height="34" VerticalAlignment="Center" Margin="0,0,10,0">
+                                        <Canvas Width="48" Height="48">
+                                            <Rectangle x:Name="StudioMicCapsule" Canvas.Left="17" Canvas.Top="6" Width="14" Height="21" RadiusX="7" RadiusY="7" Fill="#E8FFF3"/>
+                                            <Path x:Name="StudioMicCradle" Data="M 11,22 A 13,13 0 0 0 37,22" Stroke="#E8FFF3" StrokeThickness="3.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                            <Line x:Name="StudioMicStem" X1="24" Y1="35" X2="24" Y2="42" Stroke="#E8FFF3" StrokeThickness="3.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                            <Line x:Name="StudioMicBase" X1="16" Y1="42" X2="32" Y2="42" Stroke="#E8FFF3" StrokeThickness="3.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                            <Path x:Name="StudioMicSlash" Data="M 9,9 L 39,39" Stroke="#FF5C70" StrokeThickness="3.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed"/>
+                                        </Canvas>
+                                    </Viewbox>
+
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                        <TextBlock x:Name="StudioStatusText"
+                                                   Text="ON AIR"
+                                                   Foreground="#66FFB4"
+                                                   FontSize="15"
+                                                   FontWeight="Bold"/>
+                                        <TextBlock x:Name="StudioDeviceText"
+                                                   Text="FIFINE K688"
+                                                   Foreground="#9AB0C4"
+                                                   FontSize="9.5"
+                                                   FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Barra VU en vivo inferior -->
+                                <Border x:Name="StudioVuTrack"
+                                        Grid.Row="1"
+                                        Height="5"
+                                        CornerRadius="2.5"
+                                        Background="#22FFFFFF"
+                                        Margin="0,8,0,0">
+                                    <Border x:Name="StudioVuFill"
+                                            Width="0"
+                                            Height="5"
+                                            CornerRadius="2.5"
+                                            Background="#66FFB4"
+                                            HorizontalAlignment="Left"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </Grid>
                 </Grid>
-            </Border>
-        </Grid>
 
-            <!-- Etiqueta externa inferior para el tema Aura Ondas -->
+                <!-- Ecualizador lateral derecho -->
+                <StackPanel x:Name="RightSideEq"
+                            Grid.Column="2"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Margin="14,0,0,0"
+                            Height="56"
+                            Visibility="Collapsed"
+                            IsHitTestVisible="False"/>
+            </Grid>
+
+            <!-- Etiqueta externa inferior para el diseño Anillo Minimal -->
             <TextBlock x:Name="ExternalStatusText"
                        Text="Activo"
                        Foreground="#5AFAC4"
                        FontSize="17"
                        FontWeight="SemiBold"
                        HorizontalAlignment="Center"
-                       Margin="0,14,0,0"
+                       Margin="0,10,0,0"
                        Visibility="Collapsed"
-                       IsHitTestVisible="False">
-                <TextBlock.Effect>
-                    <DropShadowEffect Color="#000000" BlurRadius="8" ShadowDepth="1" Opacity="0.65"/>
-                </TextBlock.Effect>
-            </TextBlock>
+                       IsHitTestVisible="False"/>
         </StackPanel>
     </Grid>
 </Window>
