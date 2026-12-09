@@ -602,14 +602,6 @@ public sealed class CoreAudioMicController : IDisposable
                 if (_endpointVolume.GetMute(out bool muted) == 0)
                 {
                     IsMuted = muted;
-                    if (!IsMuted && EnableMeterStream)
-                    {
-                        StartMeterClientInternal();
-                    }
-                    else
-                    {
-                        StopMeterClientInternal();
-                    }
                     changed = true;
                 }
             }

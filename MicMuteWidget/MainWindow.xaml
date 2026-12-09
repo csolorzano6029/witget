@@ -40,6 +40,38 @@
                       StaysOpenOnClick="True"
                       Click="VoicePulseMenuItem_Click"/>
 
+            <MenuItem x:Name="VoiceEffectMenuItem"
+                      Header="✨ Efecto de voz">
+                <MenuItem x:Name="EffectMultiRippleMenuItem"
+                          Header="🌊 Ondas Radar (3 anillos)"
+                          Tag="MultiRipple"
+                          IsCheckable="True"
+                          IsChecked="True"
+                          StaysOpenOnClick="True"
+                          Click="VoiceEffectMenuItem_Click"/>
+                <MenuItem x:Name="EffectSoftGlowMenuItem"
+                          Header="✨ Aura Resplandor"
+                          Tag="SoftGlow"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="VoiceEffectMenuItem_Click"/>
+                <MenuItem x:Name="EffectEchoRingsMenuItem"
+                          Header="📡 Eco Fino (4 anillos)"
+                          Tag="EchoRings"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="VoiceEffectMenuItem_Click"/>
+                <MenuItem x:Name="EffectHaloPulseMenuItem"
+                          Header="💫 Halo + Onda Única"
+                          Tag="HaloPulse"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="VoiceEffectMenuItem_Click"/>
+            </MenuItem>
+
             <MenuItem x:Name="GlobalHotkeyMenuItem"
                       Header="⌨️ Atajo global (Ctrl+Shift+M)"
                       IsCheckable="True"
@@ -151,13 +183,13 @@
 
             <Separator/>
 
-            <MenuItem Header="👁️ Ocultar / Mostrar (Ctrl+Shift+K)" Click="ToggleVisibilityMenuItem_Click"/>
+            <MenuItem Header="👁️ Ocultar / Mostrar (Ctrl+Alt+Shift+K)" Click="ToggleVisibilityMenuItem_Click"/>
             <MenuItem Header="❌ Cerrar Widget" Click="CloseMenuItem_Click"/>
         </ContextMenu>
     </Window.ContextMenu>
 
     <!-- Margen exterior para que las ondas y el halo luminoso no se recorten -->
-    <Grid x:Name="RootContainer" Margin="56,52,56,48" Background="Transparent">
+    <Grid x:Name="RootContainer" Margin="68,64,68,54" Background="Transparent">
         <Grid.LayoutTransform>
             <ScaleTransform x:Name="WidgetScaleTransform" ScaleX="1.0" ScaleY="1.0"/>
         </Grid.LayoutTransform>
@@ -192,12 +224,58 @@
                              Opacity="0.38"/>
                 </Grid>
 
-            <!-- Ondas acústicas concéntricas al hablar -->
+            <!-- Aura radial difusa (para Aura Resplandor y Halo + Onda Única) -->
+            <Ellipse x:Name="SoftAuraEllipse"
+                     Width="168"
+                     Height="168"
+                     Opacity="0"
+                     RenderTransformOrigin="0.5,0.5"
+                     IsHitTestVisible="False">
+                <Ellipse.RenderTransform>
+                    <ScaleTransform x:Name="SoftAuraScale" ScaleX="1.0" ScaleY="1.0"/>
+                </Ellipse.RenderTransform>
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#CC22E588" Offset="0.0"/>
+                        <GradientStop Color="#6622E588" Offset="0.58"/>
+                        <GradientStop Color="#1822E588" Offset="0.82"/>
+                        <GradientStop Color="#0022E588" Offset="1.0"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+
+            <!-- Ondas acústicas concéntricas al hablar (4 anillos reutilizables) -->
+            <Ellipse x:Name="WaveRing4"
+                     Width="168"
+                     Height="168"
+                     Stroke="#66FFB4"
+                     StrokeThickness="1.35"
+                     Opacity="0"
+                     RenderTransformOrigin="0.5,0.5"
+                     IsHitTestVisible="False">
+                <Ellipse.RenderTransform>
+                    <ScaleTransform x:Name="WaveRing4Scale" ScaleX="1.0" ScaleY="1.0"/>
+                </Ellipse.RenderTransform>
+            </Ellipse>
+
+            <Ellipse x:Name="WaveRing3"
+                     Width="168"
+                     Height="168"
+                     Stroke="#66FFB4"
+                     StrokeThickness="1.35"
+                     Opacity="0"
+                     RenderTransformOrigin="0.5,0.5"
+                     IsHitTestVisible="False">
+                <Ellipse.RenderTransform>
+                    <ScaleTransform x:Name="WaveRing3Scale" ScaleX="1.0" ScaleY="1.0"/>
+                </Ellipse.RenderTransform>
+            </Ellipse>
+
             <Ellipse x:Name="WaveRing2"
                      Width="168"
                      Height="168"
                      Stroke="#CC22E588"
-                     StrokeThickness="2.4"
+                     StrokeThickness="2.0"
                      Opacity="0"
                      RenderTransformOrigin="0.5,0.5"
                      IsHitTestVisible="False">
@@ -210,7 +288,7 @@
                      Width="168"
                      Height="168"
                      Stroke="#66FFB4"
-                     StrokeThickness="2.8"
+                     StrokeThickness="2.2"
                      Opacity="0"
                      RenderTransformOrigin="0.5,0.5"
                      IsHitTestVisible="False">

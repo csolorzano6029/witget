@@ -17,6 +17,7 @@ public class MicWidgetSettings
 {
     public string PreferredDeviceId { get; set; } = "AUTO";
     public string Theme { get; set; } = "K688Glass";
+    public string VoiceEffect { get; set; } = "MultiRipple";
     public bool SyncAllMics { get; set; } = false;
     public bool VoicePulse { get; set; } = true;
     public bool EnableMuteHotkey { get; set; } = true;
@@ -66,11 +67,17 @@ public partial class MainWindow : Window
     private const int HOTKEY_MUTE_ID = 0x5104;
     private const int HOTKEY_TOGGLE_VISIBILITY_ID = 0x5105;
 
+    private const uint MOD_ALT = 0x0001;
     private const uint MOD_CONTROL = 0x0002;
     private const uint MOD_SHIFT = 0x0004;
     private const uint MOD_NOREPEAT = 0x4000;
     private const uint VK_M = 0x4D;
     private const uint VK_K = 0x4B;
+
+    private static readonly IntPtr HWND_TOPMOST = new(-1);
+    private const uint SWP_NOSIZE = 0x0001;
+    private const uint SWP_NOMOVE = 0x0002;
+    private const uint SWP_NOACTIVATE = 0x0010;
 
     private const double DragThresholdPx = 8.0;
 
@@ -86,21 +93,27 @@ public partial class MainWindow : Window
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
+
     private readonly CoreAudioMicController _micController = new();
     private readonly DispatcherTimer _meterTimer;
     private readonly DispatcherTimer _instanceTimer;
     private readonly DispatcherTimer _reconnectTimer;
+    private readonly DispatcherTimer _topmostTimer;
     private readonly string _baseDir;
     private readonly string _settingsPath;
     private readonly string _instanceFilePath;
     private readonly string _closeSignalPath;
     private readonly string _instanceId = Guid.NewGuid().ToString("N");
+    private readonly double[] _echoLevels = new double[4];
 
     private MicWidgetSettings _settings = new();
     private IntPtr _hwnd;
     private HwndSource? _hwndSource;
     private bool _isInitializing = true;
     private bool _closedBySignal;
+    private bool _allowClose;
     private bool _isHiddenByHotkey;
     private bool _isPointerDown;
     private bool _didDrag;
@@ -108,6 +121,7 @@ public partial class MainWindow : Window
     private double _smoothedPeak;
     private double _baseGlowBlur = 26.0;
     private double _baseGlowOpacity = 0.48;
+    private int _rippleRingIndex;
     private DateTime _lastRippleUtc = DateTime.MinValue;
     private WidgetTheme _activeTheme = GetTheme("K688Glass");
     private bool IsAuraWaveTheme => string.Equals(_settings.Theme, "AuraWave", StringComparison.OrdinalIgnoreCase);
@@ -152,6 +166,7 @@ public partial class MainWindow : Window
             if (ShouldCloseForNewerInstance())
             {
                 _closedBySignal = true;
+                _allowClose = true;
                 Close();
             }
         };
@@ -165,6 +180,18 @@ public partial class MainWindow : Window
             _reconnectTimer.Stop();
             _micController.Attach(_settings.PreferredDeviceId);
         };
+
+        _topmostTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(3)
+        };
+        _topmostTimer.Tick += (_, _) => EnsureTopmost();
+
+        SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+        if (Application.Current != null)
+        {
+            Application.Current.SessionEnding += OnSessionEnding;
+        }
 
         UpdateVisualState();
         _isInitializing = false;
@@ -240,9 +267,44 @@ public partial class MainWindow : Window
             _hwndSource = HwndSource.FromHwnd(_hwnd);
             _hwndSource?.AddHook(WndProc);
 
-            RegisterHotKey(_hwnd, HOTKEY_TOGGLE_VISIBILITY_ID, MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT, VK_K);
+            RegisterHotKey(_hwnd, HOTKEY_TOGGLE_VISIBILITY_ID, MOD_CONTROL | MOD_ALT | MOD_SHIFT | MOD_NOREPEAT, VK_K);
             UpdateMuteHotkeyRegistration();
         }
+    }
+
+    private void EnsureTopmost()
+    {
+        if (_hwnd != IntPtr.Zero && Topmost && !_isHiddenByHotkey && Visibility == Visibility.Visible &&
+            !_isPointerDown && !WidgetContextMenu.IsOpen)
+        {
+            SetWindowPos(_hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        }
+    }
+
+    private void ClampPositionToVirtualScreen()
+    {
+        double minX = SystemParameters.VirtualScreenLeft;
+        double minY = SystemParameters.VirtualScreenTop;
+        double maxX = minX + SystemParameters.VirtualScreenWidth - Math.Max(ActualWidth, 120);
+        double maxY = minY + SystemParameters.VirtualScreenHeight - Math.Max(ActualHeight, 120);
+
+        if (maxX >= minX) Left = Math.Clamp(Left, minX, maxX);
+        if (maxY >= minY) Top = Math.Clamp(Top, minY, maxY);
+    }
+
+    private void OnDisplaySettingsChanged(object? sender, EventArgs e)
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            ClampPositionToVirtualScreen();
+            EnsureTopmost();
+        });
+    }
+
+    private void OnSessionEnding(object sender, SessionEndingCancelEventArgs e)
+    {
+        _allowClose = true;
+        SaveSettings();
     }
 
     private void UpdateMuteHotkeyRegistration()
@@ -330,6 +392,7 @@ public partial class MainWindow : Window
         StartWithWindowsMenuItem.IsChecked = _settings.StartWithWindows;
 
         ApplySelectedTheme(_settings.Theme);
+        ApplyVoiceEffectSelection(_settings.VoiceEffect);
         ApplyOpacity(OpacitySlider.Value);
         ApplyScale(ScaleSlider.Value);
     }
@@ -396,6 +459,9 @@ public partial class MainWindow : Window
 
         _meterTimer.Start();
         _instanceTimer.Start();
+        _topmostTimer.Start();
+        ClampPositionToVirtualScreen();
+        EnsureTopmost();
     }
 
     private void ScheduleReconnect()
@@ -420,6 +486,7 @@ public partial class MainWindow : Window
 
     private void UpdateVisualState()
     {
+        _micController.RefreshMeterStream();
         WidgetTheme theme = _activeTheme;
 
         if (!_micController.IsConnected)
@@ -550,7 +617,16 @@ public partial class MainWindow : Window
 
         WaveRing1.Stroke = new SolidColorBrush(ringCore);
         WaveRing1Glow.Color = ringGlow;
-        WaveRing2.Stroke = new SolidColorBrush(Color.FromArgb(0xD8, ringGlow.R, ringGlow.G, ringGlow.B));
+        WaveRing2.Stroke = new SolidColorBrush(Color.FromArgb(0xDC, ringGlow.R, ringGlow.G, ringGlow.B));
+        WaveRing3.Stroke = new SolidColorBrush(Color.FromArgb(0xC8, ringCore.R, ringCore.G, ringCore.B));
+        WaveRing4.Stroke = new SolidColorBrush(Color.FromArgb(0xB0, ringGlow.R, ringGlow.G, ringGlow.B));
+
+        RadialGradientBrush auraBrush = new();
+        auraBrush.GradientStops.Add(new GradientStop(Color.FromArgb(0xCC, ringGlow.R, ringGlow.G, ringGlow.B), 0.0));
+        auraBrush.GradientStops.Add(new GradientStop(Color.FromArgb(0x66, ringGlow.R, ringGlow.G, ringGlow.B), 0.58));
+        auraBrush.GradientStops.Add(new GradientStop(Color.FromArgb(0x18, ringGlow.R, ringGlow.G, ringGlow.B), 0.82));
+        auraBrush.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, ringGlow.R, ringGlow.G, ringGlow.B), 1.0));
+        SoftAuraEllipse.Fill = auraBrush;
 
         if (!_micController.IsConnected || _micController.IsMuted)
         {
@@ -774,19 +850,45 @@ public partial class MainWindow : Window
         return clean.ToUpperInvariant();
     }
 
+    private void ApplyVoiceEffectSelection(string? effectKey)
+    {
+        string normalized = effectKey switch
+        {
+            "SoftGlow" => "SoftGlow",
+            "EchoRings" => "EchoRings",
+            "HaloPulse" => "HaloPulse",
+            _ => "MultiRipple"
+        };
+
+        _settings.VoiceEffect = normalized;
+        EffectMultiRippleMenuItem.IsChecked = normalized == "MultiRipple";
+        EffectSoftGlowMenuItem.IsChecked = normalized == "SoftGlow";
+        EffectEchoRingsMenuItem.IsChecked = normalized == "EchoRings";
+        EffectHaloPulseMenuItem.IsChecked = normalized == "HaloPulse";
+
+        ResetVoiceWaves();
+    }
+
+    private static void ClearRingAnimations(System.Windows.Shapes.Ellipse ring, ScaleTransform scale)
+    {
+        ring.BeginAnimation(OpacityProperty, null);
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+        ring.Opacity = 0;
+        scale.ScaleX = 1.0;
+        scale.ScaleY = 1.0;
+    }
+
     private void ResetVoiceWaves()
     {
         _smoothedPeak = 0;
-        WaveRing1.Opacity = 0;
-        WaveRing1Scale.ScaleX = 1.0;
-        WaveRing1Scale.ScaleY = 1.0;
+        Array.Clear(_echoLevels);
 
-        WaveRing2.BeginAnimation(OpacityProperty, null);
-        WaveRing2Scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-        WaveRing2Scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-        WaveRing2.Opacity = 0;
-        WaveRing2Scale.ScaleX = 1.0;
-        WaveRing2Scale.ScaleY = 1.0;
+        ClearRingAnimations(SoftAuraEllipse, SoftAuraScale);
+        ClearRingAnimations(WaveRing1, WaveRing1Scale);
+        ClearRingAnimations(WaveRing2, WaveRing2Scale);
+        ClearRingAnimations(WaveRing3, WaveRing3Scale);
+        ClearRingAnimations(WaveRing4, WaveRing4Scale);
 
         RingCoreEllipse.StrokeThickness = 4.5;
         RingGlowEllipse.StrokeThickness = 8.5;
@@ -800,7 +902,9 @@ public partial class MainWindow : Window
 
         if (!_settings.VoicePulse || !_micController.IsConnected || _micController.IsMuted)
         {
-            if (_smoothedPeak > 0.001 || WaveRing1.Opacity > 0.001)
+            if (_smoothedPeak > 0.001 || SoftAuraEllipse.Opacity > 0.001 ||
+                WaveRing1.Opacity > 0.001 || WaveRing2.Opacity > 0.001 ||
+                WaveRing3.Opacity > 0.001 || WaveRing4.Opacity > 0.001)
             {
                 ResetVoiceWaves();
             }
@@ -821,38 +925,143 @@ public partial class MainWindow : Window
             _smoothedPeak = 0;
         }
 
-        WaveRing1Scale.ScaleX = 1.0 + (_smoothedPeak * 0.36);
-        WaveRing1Scale.ScaleY = 1.0 + (_smoothedPeak * 0.36);
-        WaveRing1.Opacity = _smoothedPeak > 0.02 ? Math.Min(0.85, 0.15 + (_smoothedPeak * 0.75)) : 0.0;
+        switch (_settings.VoiceEffect)
+        {
+            case "SoftGlow":
+                UpdateSoftGlowEffect();
+                break;
+
+            case "EchoRings":
+                UpdateEchoRingsEffect();
+                break;
+
+            case "HaloPulse":
+                UpdateHaloPulseEffect();
+                break;
+
+            default:
+                UpdateMultiRippleEffect();
+                break;
+        }
 
         RingCoreEllipse.StrokeThickness = 4.5 + (_smoothedPeak * 1.2);
         RingGlowEllipse.StrokeThickness = 8.5 + (_smoothedPeak * 3.5);
         OuterGlowEffect.BlurRadius = _baseGlowBlur + (_smoothedPeak * 16.0);
         OuterGlowEffect.Opacity = Math.Clamp(_baseGlowOpacity + (_smoothedPeak * 0.32), 0.25, 0.88);
+    }
+
+    private void UpdateMultiRippleEffect()
+    {
+        SoftAuraEllipse.Opacity = 0;
+        WaveRing4.Opacity = 0;
 
         DateTime now = DateTime.UtcNow;
-        if (_smoothedPeak > 0.12 && (now - _lastRippleUtc).TotalMilliseconds >= 680)
+        if (_smoothedPeak > 0.10 && (now - _lastRippleUtc).TotalMilliseconds >= 360)
         {
             _lastRippleUtc = now;
-            TriggerWaveRipple(_smoothedPeak);
+
+            (System.Windows.Shapes.Ellipse ring, ScaleTransform scale) = _rippleRingIndex switch
+            {
+                0 => (WaveRing1, WaveRing1Scale),
+                1 => (WaveRing2, WaveRing2Scale),
+                _ => (WaveRing3, WaveRing3Scale)
+            };
+            _rippleRingIndex = (_rippleRingIndex + 1) % 3;
+
+            ring.StrokeThickness = 2.0;
+            double clamped = Math.Clamp(_smoothedPeak, 0.12, 1.0);
+            double targetScale = 1.44 + (clamped * 0.22);
+            double startOpacity = 0.48 + (clamped * 0.36);
+
+            CubicEase ease = new() { EasingMode = EasingMode.EaseOut };
+            Duration duration = new(TimeSpan.FromMilliseconds(1150));
+
+            DoubleAnimation scaleAnim = new(1.04, targetScale, duration) { EasingFunction = ease };
+            DoubleAnimation opacityAnim = new(startOpacity, 0.0, duration) { EasingFunction = ease };
+
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleAnim);
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnim);
+            ring.BeginAnimation(OpacityProperty, opacityAnim);
         }
     }
 
-    private void TriggerWaveRipple(double intensity)
+    private void UpdateSoftGlowEffect()
     {
-        double clamped = Math.Clamp(intensity, 0.15, 1.0);
-        double targetScale = 1.34 + (clamped * 0.26);
-        double startOpacity = 0.45 + (clamped * 0.40);
+        WaveRing1.Opacity = 0;
+        WaveRing2.Opacity = 0;
+        WaveRing3.Opacity = 0;
+        WaveRing4.Opacity = 0;
 
-        CubicEase ease = new() { EasingMode = EasingMode.EaseOut };
-        Duration duration = new(TimeSpan.FromMilliseconds(1050));
+        double targetScale = 1.04 + (_smoothedPeak * 0.52);
+        SoftAuraScale.ScaleX = targetScale;
+        SoftAuraScale.ScaleY = targetScale;
+        SoftAuraEllipse.Opacity = _smoothedPeak > 0.015 ? Math.Min(0.92, 0.10 + (_smoothedPeak * 0.85)) : 0.0;
+    }
 
-        DoubleAnimation scaleAnim = new(1.02, targetScale, duration) { EasingFunction = ease };
-        DoubleAnimation opacityAnim = new(startOpacity, 0.0, duration) { EasingFunction = ease };
+    private void UpdateEchoRingsEffect()
+    {
+        SoftAuraEllipse.Opacity = 0;
 
-        WaveRing2Scale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleAnim);
-        WaveRing2Scale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnim);
-        WaveRing2.BeginAnimation(OpacityProperty, opacityAnim);
+        _echoLevels[0] = _smoothedPeak;
+        _echoLevels[1] = (_echoLevels[1] * 0.72) + (_echoLevels[0] * 0.28);
+        _echoLevels[2] = (_echoLevels[2] * 0.72) + (_echoLevels[1] * 0.28);
+        _echoLevels[3] = (_echoLevels[3] * 0.72) + (_echoLevels[2] * 0.28);
+
+        ApplyEchoRing(WaveRing1, WaveRing1Scale, _echoLevels[0], 1.12, 0.88);
+        ApplyEchoRing(WaveRing2, WaveRing2Scale, _echoLevels[1], 1.25, 0.64);
+        ApplyEchoRing(WaveRing3, WaveRing3Scale, _echoLevels[2], 1.38, 0.44);
+        ApplyEchoRing(WaveRing4, WaveRing4Scale, _echoLevels[3], 1.51, 0.28);
+    }
+
+    private static void ApplyEchoRing(
+        System.Windows.Shapes.Ellipse ring,
+        ScaleTransform scale,
+        double level,
+        double baseScale,
+        double maxOpacity)
+    {
+        ring.StrokeThickness = 1.35;
+        double s = baseScale + (level * 0.09);
+        scale.ScaleX = s;
+        scale.ScaleY = s;
+        ring.Opacity = level > 0.015 ? Math.Min(maxOpacity, maxOpacity * Math.Clamp(level * 1.15, 0.0, 1.0)) : 0.0;
+    }
+
+    private void UpdateHaloPulseEffect()
+    {
+        WaveRing3.Opacity = 0;
+        WaveRing4.Opacity = 0;
+
+        double auraScale = 1.02 + (_smoothedPeak * 0.28);
+        SoftAuraScale.ScaleX = auraScale;
+        SoftAuraScale.ScaleY = auraScale;
+        SoftAuraEllipse.Opacity = _smoothedPeak > 0.015 ? Math.Min(0.82, 0.14 + (_smoothedPeak * 0.72)) : 0.0;
+
+        WaveRing1.StrokeThickness = 2.2;
+        double innerScale = 1.04 + (_smoothedPeak * 0.18);
+        WaveRing1Scale.ScaleX = innerScale;
+        WaveRing1Scale.ScaleY = innerScale;
+        WaveRing1.Opacity = _smoothedPeak > 0.02 ? Math.Min(0.55, 0.10 + (_smoothedPeak * 0.48)) : 0.0;
+
+        DateTime now = DateTime.UtcNow;
+        if (_smoothedPeak > 0.12 && (now - _lastRippleUtc).TotalMilliseconds >= 720)
+        {
+            _lastRippleUtc = now;
+            WaveRing2.StrokeThickness = 1.6;
+            double clamped = Math.Clamp(_smoothedPeak, 0.15, 1.0);
+            double targetScale = 1.48 + (clamped * 0.16);
+            double startOpacity = 0.50 + (clamped * 0.35);
+
+            CubicEase ease = new() { EasingMode = EasingMode.EaseOut };
+            Duration duration = new(TimeSpan.FromMilliseconds(1050));
+
+            DoubleAnimation scaleAnim = new(1.08, targetScale, duration) { EasingFunction = ease };
+            DoubleAnimation opacityAnim = new(startOpacity, 0.0, duration) { EasingFunction = ease };
+
+            WaveRing2Scale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleAnim);
+            WaveRing2Scale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnim);
+            WaveRing2.BeginAnimation(OpacityProperty, opacityAnim);
+        }
     }
 
     private void AnimateScaleTo(double targetScale, int durationMs)
@@ -1014,6 +1223,23 @@ public partial class MainWindow : Window
         SaveSettings();
     }
 
+    private void VoiceEffectMenuItem_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem item && item.Tag is string effectKey)
+        {
+            if (!VoicePulseMenuItem.IsChecked)
+            {
+                VoicePulseMenuItem.IsChecked = true;
+                _settings.VoicePulse = true;
+                _micController.EnableMeterStream = true;
+                _micController.RefreshMeterStream();
+            }
+
+            ApplyVoiceEffectSelection(effectKey);
+            SaveSettings();
+        }
+    }
+
     private void GlobalHotkeyMenuItem_Click(object sender, RoutedEventArgs e)
     {
         _settings.EnableMuteHotkey = GlobalHotkeyMenuItem.IsChecked;
@@ -1081,12 +1307,18 @@ public partial class MainWindow : Window
 
     private void CloseMenuItem_Click(object sender, RoutedEventArgs e)
     {
+        _allowClose = true;
         SaveSettings();
         Close();
     }
 
     private void Window_Closing(object sender, CancelEventArgs e)
     {
+        if (!_allowClose)
+        {
+            e.Cancel = true;
+            return;
+        }
         SaveSettings();
     }
 
@@ -1095,6 +1327,13 @@ public partial class MainWindow : Window
         _meterTimer.Stop();
         _instanceTimer.Stop();
         _reconnectTimer.Stop();
+        _topmostTimer.Stop();
+
+        SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+        if (Application.Current != null)
+        {
+            Application.Current.SessionEnding -= OnSessionEnding;
+        }
 
         if (_hwnd != IntPtr.Zero)
         {
