@@ -47,6 +47,52 @@
                       StaysOpenOnClick="True"
                       Click="GlobalHotkeyMenuItem_Click"/>
 
+            <MenuItem x:Name="ThemesMenuItem"
+                      Header="🎨 Tema visual">
+                <MenuItem x:Name="ThemeK688GlassMenuItem"
+                          Header="💚 K688 Cristal (Clásico)"
+                          Tag="K688Glass"
+                          IsCheckable="True"
+                          IsChecked="True"
+                          StaysOpenOnClick="True"
+                          Click="ThemeMenuItem_Click"/>
+                <MenuItem x:Name="ThemeCyberNeonMenuItem"
+                          Header="⚡ Cyberpunk Neón"
+                          Tag="CyberNeon"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="ThemeMenuItem_Click"/>
+                <MenuItem x:Name="ThemeStealthCarbonMenuItem"
+                          Header="🖤 Carbono Minimal"
+                          Tag="StealthCarbon"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="ThemeMenuItem_Click"/>
+                <MenuItem x:Name="ThemeFrostLightMenuItem"
+                          Header="🤍 Cristal Claro"
+                          Tag="FrostLight"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="ThemeMenuItem_Click"/>
+                <MenuItem x:Name="ThemeSunsetGoldMenuItem"
+                          Header="🌅 Atardecer Dorado"
+                          Tag="SunsetGold"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="ThemeMenuItem_Click"/>
+                <MenuItem x:Name="ThemeAuraWaveMenuItem"
+                          Header="🌊 Aura Ondas"
+                          Tag="AuraWave"
+                          IsCheckable="True"
+                          IsChecked="False"
+                          StaysOpenOnClick="True"
+                          Click="ThemeMenuItem_Click"/>
+            </MenuItem>
+
             <Separator/>
 
             <!-- Slider de Opacidad -->
@@ -76,7 +122,7 @@
                             <TextBlock x:Name="ScaleValueText" Text="100%" HorizontalAlignment="Right" Foreground="#666"/>
                         </Grid>
                         <Slider x:Name="ScaleSlider"
-                                Minimum="0.50"
+                                Minimum="0.25"
                                 Maximum="1.80"
                                 Value="1.0"
                                 TickFrequency="0.05"
@@ -110,27 +156,75 @@
         </ContextMenu>
     </Window.ContextMenu>
 
-    <!-- Margen exterior para que el halo luminoso no se recorte -->
-    <Grid x:Name="RootContainer" Margin="24" Background="Transparent">
+    <!-- Margen exterior para que las ondas y el halo luminoso no se recorten -->
+    <Grid x:Name="RootContainer" Margin="56,52,56,48" Background="Transparent">
         <Grid.LayoutTransform>
             <ScaleTransform x:Name="WidgetScaleTransform" ScaleX="1.0" ScaleY="1.0"/>
         </Grid.LayoutTransform>
 
-        <Grid x:Name="ButtonSurface"
-              Width="168"
-              Height="168"
-              Cursor="Hand"
-              Background="Transparent"
-              RenderTransformOrigin="0.5,0.5"
-              MouseLeftButtonDown="ButtonSurface_MouseLeftButtonDown"
-              MouseMove="ButtonSurface_MouseMove"
-              MouseLeftButtonUp="ButtonSurface_MouseLeftButtonUp"
-              MouseLeave="ButtonSurface_MouseLeave"
-              LostMouseCapture="ButtonSurface_LostMouseCapture"
-              MouseEnter="ButtonSurface_MouseEnter">
-            <Grid.RenderTransform>
-                <ScaleTransform x:Name="PressScaleTransform" ScaleX="1.0" ScaleY="1.0"/>
-            </Grid.RenderTransform>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Grid x:Name="ButtonSurface"
+                  Width="168"
+                  Height="168"
+                  Cursor="Hand"
+                  Background="Transparent"
+                  RenderTransformOrigin="0.5,0.5"
+                  MouseLeftButtonDown="ButtonSurface_MouseLeftButtonDown"
+                  MouseMove="ButtonSurface_MouseMove"
+                  MouseLeftButtonUp="ButtonSurface_MouseLeftButtonUp"
+                  MouseLeave="ButtonSurface_MouseLeave"
+                  LostMouseCapture="ButtonSurface_LostMouseCapture"
+                  MouseEnter="ButtonSurface_MouseEnter">
+                <Grid.RenderTransform>
+                    <ScaleTransform x:Name="PressScaleTransform" ScaleX="1.0" ScaleY="1.0"/>
+                </Grid.RenderTransform>
+
+                <!-- Capas exclusivas del tema Aura Ondas -->
+                <Grid x:Name="AuraWaveVisuals"
+                      Visibility="Collapsed"
+                      IsHitTestVisible="False">
+                    <Ellipse x:Name="AuraOuterThinRing"
+                             Width="190"
+                             Height="190"
+                             Margin="-11"
+                             Stroke="#605AFAC4"
+                             StrokeThickness="1.5"
+                             Opacity="0.38"/>
+                </Grid>
+
+            <!-- Ondas acústicas concéntricas al hablar -->
+            <Ellipse x:Name="WaveRing2"
+                     Width="168"
+                     Height="168"
+                     Stroke="#CC22E588"
+                     StrokeThickness="2.4"
+                     Opacity="0"
+                     RenderTransformOrigin="0.5,0.5"
+                     IsHitTestVisible="False">
+                <Ellipse.RenderTransform>
+                    <ScaleTransform x:Name="WaveRing2Scale" ScaleX="1.0" ScaleY="1.0"/>
+                </Ellipse.RenderTransform>
+            </Ellipse>
+
+            <Ellipse x:Name="WaveRing1"
+                     Width="168"
+                     Height="168"
+                     Stroke="#66FFB4"
+                     StrokeThickness="2.8"
+                     Opacity="0"
+                     RenderTransformOrigin="0.5,0.5"
+                     IsHitTestVisible="False">
+                <Ellipse.RenderTransform>
+                    <ScaleTransform x:Name="WaveRing1Scale" ScaleX="1.0" ScaleY="1.0"/>
+                </Ellipse.RenderTransform>
+                <Ellipse.Effect>
+                    <DropShadowEffect x:Name="WaveRing1Glow"
+                                      Color="#22E588"
+                                      BlurRadius="10"
+                                      ShadowDepth="0"
+                                      Opacity="0.7"/>
+                </Ellipse.Effect>
+            </Ellipse>
 
             <!-- Halo exterior suave -->
             <Ellipse x:Name="AmbientGlowEllipse"
@@ -180,7 +274,7 @@
                     </Grid.Clip>
 
                     <!-- Reflejo diagonal de cristal -->
-                    <Path Data="M 0,0 L 130,0 L 50,164.4 L 0,164.4 Z" IsHitTestVisible="False">
+                    <Path x:Name="GlassReflectionPath" Data="M 0,0 L 130,0 L 50,164.4 L 0,164.4 Z" IsHitTestVisible="False">
                         <Path.Fill>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0.85,0.85">
                                 <GradientStop Color="#30FFFFFF" Offset="0.0"/>
@@ -191,13 +285,15 @@
                     </Path>
 
                     <!-- Borde interior suave -->
-                    <Ellipse Width="160" Height="160"
+                    <Ellipse x:Name="InnerBorderEllipse"
+                             Width="160" Height="160"
                              Stroke="#22FFFFFF"
                              StrokeThickness="1"
                              IsHitTestVisible="False"/>
 
                     <!-- Pista base del anillo -->
-                    <Ellipse Width="144" Height="144"
+                    <Ellipse x:Name="RingTrackEllipse"
+                             Width="144" Height="144"
                              Stroke="#22FFFFFF"
                              StrokeThickness="5.5"
                              IsHitTestVisible="False"/>
@@ -223,11 +319,12 @@
                              IsHitTestVisible="False"/>
 
                     <!-- Icono central y estado -->
-                    <StackPanel VerticalAlignment="Center"
+                    <StackPanel x:Name="CenterContentPanel"
+                                VerticalAlignment="Center"
                                 HorizontalAlignment="Center"
                                 Margin="0,4,0,0"
                                 IsHitTestVisible="False">
-                        <Viewbox Width="48" Height="48" HorizontalAlignment="Center">
+                        <Viewbox x:Name="MicIconViewbox" Width="48" Height="48" HorizontalAlignment="Center">
                             <Canvas Width="48" Height="48">
                                 <!-- Cápsula del micrófono -->
                                 <Rectangle x:Name="MicCapsuleShape"
@@ -293,7 +390,7 @@
                                    HorizontalAlignment="Center"
                                    Margin="0,5,0,0">
                             <TextBlock.Effect>
-                                <DropShadowEffect Color="#000000" BlurRadius="6" ShadowDepth="1" Opacity="0.5"/>
+                                <DropShadowEffect x:Name="StatusTextShadow" Color="#000000" BlurRadius="6" ShadowDepth="1" Opacity="0.5"/>
                             </TextBlock.Effect>
                         </TextBlock>
 
@@ -310,5 +407,21 @@
                 </Grid>
             </Border>
         </Grid>
+
+            <!-- Etiqueta externa inferior para el tema Aura Ondas -->
+            <TextBlock x:Name="ExternalStatusText"
+                       Text="Activo"
+                       Foreground="#5AFAC4"
+                       FontSize="17"
+                       FontWeight="SemiBold"
+                       HorizontalAlignment="Center"
+                       Margin="0,14,0,0"
+                       Visibility="Collapsed"
+                       IsHitTestVisible="False">
+                <TextBlock.Effect>
+                    <DropShadowEffect Color="#000000" BlurRadius="8" ShadowDepth="1" Opacity="0.65"/>
+                </TextBlock.Effect>
+            </TextBlock>
+        </StackPanel>
     </Grid>
 </Window>

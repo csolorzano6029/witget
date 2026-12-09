@@ -22,15 +22,20 @@ public sealed class CoreAudioMicController : IDisposable
 
     private static Guid IID_IAudioEndpointVolume = new("5CDF2C82-841E-4546-9722-0CF74078229A");
     private static Guid IID_IAudioMeterInformation = new("C02216F6-8C67-4B5B-9D00-D008E73E0064");
+    private static Guid IID_IAudioClient = new("1CB9AD4C-DBFA-4c32-B178-C2F568A703B2");
 
     [DllImport("ole32.dll")]
     private static extern int PropVariantClear(ref PROPVARIANT pvar);
+
+    [DllImport("ole32.dll")]
+    private static extern void CoTaskMemFree(IntPtr pv);
 
     private readonly object _sync = new();
     private IMMDeviceEnumerator? _enumerator;
     private IMMDevice? _activeDevice;
     private IAudioEndpointVolume? _endpointVolume;
     private IAudioMeterInformation? _meterInfo;
+    private IAudioClient? _meterClient;
     private readonly VolumeCallback _volumeCallback;
     private readonly DeviceNotificationClient _notificationClient;
     private bool _notificationRegistered;
@@ -38,6 +43,7 @@ public sealed class CoreAudioMicController : IDisposable
 
     public string PreferredDeviceId { get; private set; } = "AUTO";
     public bool SyncAllMics { get; set; }
+    public bool EnableMeterStream { get; set; } = true;
     public bool IsConnected { get; private set; }
     public bool IsMuted { get; private set; }
     public bool HasHardwareMute { get; private set; }
@@ -80,6 +86,22 @@ public sealed class CoreAudioMicController : IDisposable
 
     public void SelectDevice(string preferredDeviceId) => Attach(preferredDeviceId);
 
+    public void RefreshMeterStream()
+    {
+        lock (_sync)
+        {
+            if (_disposed) return;
+            if (IsConnected && !IsMuted && EnableMeterStream)
+            {
+                StartMeterClientInternal();
+            }
+            else
+            {
+                StopMeterClientInternal();
+            }
+        }
+    }
+
     public bool SetMute(bool mute)
     {
         lock (_sync)
@@ -103,6 +125,15 @@ public sealed class CoreAudioMicController : IDisposable
                 else
                 {
                     IsMuted = mute;
+                }
+
+                if (!IsMuted && EnableMeterStream)
+                {
+                    StartMeterClientInternal();
+                }
+                else
+                {
+                    StopMeterClientInternal();
                 }
             }
             catch
@@ -260,6 +291,11 @@ public sealed class CoreAudioMicController : IDisposable
             }
 
             IsConnected = true;
+
+            if (!IsMuted && EnableMeterStream)
+            {
+                StartMeterClientInternal();
+            }
         }
         catch
         {
@@ -267,8 +303,72 @@ public sealed class CoreAudioMicController : IDisposable
         }
     }
 
+    private void StartMeterClientInternal()
+    {
+        if (_meterClient != null || _activeDevice == null || !IsConnected || IsMuted || !EnableMeterStream)
+        {
+            return;
+        }
+
+        try
+        {
+            if (_activeDevice.Activate(ref IID_IAudioClient, CLSCTX_ALL, IntPtr.Zero, out object? clientObj) != 0 ||
+                clientObj is not IAudioClient client)
+            {
+                return;
+            }
+
+            IntPtr formatPtr = IntPtr.Zero;
+            try
+            {
+                if (client.GetMixFormat(out formatPtr) != 0 || formatPtr == IntPtr.Zero)
+                {
+                    ReleaseCom(client);
+                    return;
+                }
+
+                if (client.Initialize(0, 0, 500_000, 0, formatPtr, IntPtr.Zero) != 0)
+                {
+                    ReleaseCom(client);
+                    return;
+                }
+
+                if (client.Start() != 0)
+                {
+                    ReleaseCom(client);
+                    return;
+                }
+
+                _meterClient = client;
+            }
+            finally
+            {
+                if (formatPtr != IntPtr.Zero)
+                {
+                    CoTaskMemFree(formatPtr);
+                }
+            }
+        }
+        catch
+        {
+            StopMeterClientInternal();
+        }
+    }
+
+    private void StopMeterClientInternal()
+    {
+        if (_meterClient != null)
+        {
+            try { _meterClient.Stop(); } catch { }
+            ReleaseCom(_meterClient);
+            _meterClient = null;
+        }
+    }
+
     private void DetachInternal()
     {
+        StopMeterClientInternal();
+
         if (_endpointVolume != null)
         {
             try { _endpointVolume.UnregisterControlChangeNotify(_volumeCallback); } catch { }
@@ -502,6 +602,14 @@ public sealed class CoreAudioMicController : IDisposable
                 if (_endpointVolume.GetMute(out bool muted) == 0)
                 {
                     IsMuted = muted;
+                    if (!IsMuted && EnableMeterStream)
+                    {
+                        StartMeterClientInternal();
+                    }
+                    else
+                    {
+                        StopMeterClientInternal();
+                    }
                     changed = true;
                 }
             }
@@ -753,6 +861,40 @@ public sealed class CoreAudioMicController : IDisposable
 
         [PreserveSig]
         int QueryHardwareSupport(out uint pdwHardwareSupportMask);
+    }
+
+    [ComImport, Guid("1CB9AD4C-DBFA-4c32-B178-C2F568A703B2"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IAudioClient
+    {
+        [PreserveSig]
+        int Initialize(int shareMode, uint streamFlags, long hnsBufferDuration, long hnsPeriodicity, IntPtr pFormat, IntPtr audioSessionGuid);
+
+        [PreserveSig]
+        int GetBufferSize(out uint pNumBufferFrames);
+
+        [PreserveSig]
+        int GetStreamLatency(out long phnsLatency);
+
+        [PreserveSig]
+        int GetCurrentPadding(out uint pNumPaddingFrames);
+
+        [PreserveSig]
+        int IsFormatSupported(int shareMode, IntPtr pFormat, out IntPtr ppClosestMatch);
+
+        [PreserveSig]
+        int GetMixFormat(out IntPtr ppDeviceFormat);
+
+        [PreserveSig]
+        int GetDevicePeriod(out long phnsDefaultDevicePeriod, out long phnsMinimumDevicePeriod);
+
+        [PreserveSig]
+        int Start();
+
+        [PreserveSig]
+        int Stop();
+
+        [PreserveSig]
+        int Reset();
     }
 
     [ComImport, Guid("7991EEC9-7E89-4D85-8390-6C703CEC60C0"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]

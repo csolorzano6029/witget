@@ -16,6 +16,7 @@ namespace MicMuteWidget;
 public class MicWidgetSettings
 {
     public string PreferredDeviceId { get; set; } = "AUTO";
+    public string Theme { get; set; } = "K688Glass";
     public bool SyncAllMics { get; set; } = false;
     public bool VoicePulse { get; set; } = true;
     public bool EnableMuteHotkey { get; set; } = true;
@@ -27,6 +28,34 @@ public class MicWidgetSettings
     public double? Left { get; set; }
     public double? Top { get; set; }
 }
+
+internal sealed record WidgetTheme(
+    string Bg0,
+    string Bg1,
+    string Bg2,
+    string Bg3,
+    string BorderTop,
+    string BorderMid,
+    string BorderBottom,
+    double ReflectionOpacity,
+    string InnerBorderStroke,
+    string RingTrackStroke,
+    string DeviceLabelColor,
+    string SlashBackdropColor,
+    double StatusShadowOpacity,
+    string ActiveRingCore,
+    string ActiveRingGlow,
+    string ActiveRim,
+    string ActiveIcon,
+    string MutedRingCore,
+    string MutedRingGlow,
+    string MutedRim,
+    string MutedIcon,
+    string MutedSlash,
+    string DiscRingCore,
+    string DiscRingGlow,
+    string DiscRim,
+    string DiscIcon);
 
 public partial class MainWindow : Window
 {
@@ -43,7 +72,7 @@ public partial class MainWindow : Window
     private const uint VK_M = 0x4D;
     private const uint VK_K = 0x4B;
 
-    private const double DragThresholdPx = 6.0;
+    private const double DragThresholdPx = 8.0;
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
@@ -79,6 +108,9 @@ public partial class MainWindow : Window
     private double _smoothedPeak;
     private double _baseGlowBlur = 26.0;
     private double _baseGlowOpacity = 0.48;
+    private DateTime _lastRippleUtc = DateTime.MinValue;
+    private WidgetTheme _activeTheme = GetTheme("K688Glass");
+    private bool IsAuraWaveTheme => string.Equals(_settings.Theme, "AuraWave", StringComparison.OrdinalIgnoreCase);
 
     public MainWindow()
     {
@@ -100,13 +132,14 @@ public partial class MainWindow : Window
         ConfigureAutoStart(_settings.StartWithWindows);
 
         _micController.SyncAllMics = _settings.SyncAllMics;
+        _micController.EnableMeterStream = _settings.VoicePulse;
         _micController.StateChanged += () => Dispatcher.BeginInvoke(UpdateVisualState);
         _micController.DevicesChanged += () => Dispatcher.BeginInvoke(ScheduleReconnect);
         _micController.Attach(_settings.PreferredDeviceId);
 
         _meterTimer = new DispatcherTimer(DispatcherPriority.Render)
         {
-            Interval = TimeSpan.FromMilliseconds(65)
+            Interval = TimeSpan.FromMilliseconds(33)
         };
         _meterTimer.Tick += (_, _) => UpdateVoicePulse();
 
@@ -285,7 +318,7 @@ public partial class MainWindow : Window
         }
 
         OpacitySlider.Value = Math.Clamp(_settings.Opacity, 0.25, 1.0);
-        ScaleSlider.Value = Math.Clamp(_settings.Scale, 0.50, 1.80);
+        ScaleSlider.Value = Math.Clamp(_settings.Scale, 0.25, 1.80);
 
         SyncAllMicsMenuItem.IsChecked = _settings.SyncAllMics;
         VoicePulseMenuItem.IsChecked = _settings.VoicePulse;
@@ -296,6 +329,7 @@ public partial class MainWindow : Window
         LockPositionMenuItem.IsChecked = _settings.LockPosition;
         StartWithWindowsMenuItem.IsChecked = _settings.StartWithWindows;
 
+        ApplySelectedTheme(_settings.Theme);
         ApplyOpacity(OpacitySlider.Value);
         ApplyScale(ScaleSlider.Value);
     }
@@ -386,14 +420,18 @@ public partial class MainWindow : Window
 
     private void UpdateVisualState()
     {
+        WidgetTheme theme = _activeTheme;
+
         if (!_micController.IsConnected)
         {
-            ApplyTheme(
-                ringCore: Color.FromRgb(154, 170, 186),
-                ringGlow: Color.FromRgb(122, 138, 156),
-                ambientRim: Color.FromArgb(0x44, 0x7A, 0x8A, 0x9C),
-                iconFill: Color.FromRgb(176, 190, 204),
+            ApplyStateColors(
+                ringCore: ParseColor(theme.DiscRingCore),
+                ringGlow: ParseColor(theme.DiscRingGlow),
+                ambientRim: ParseColor(theme.DiscRim),
+                iconFill: ParseColor(theme.DiscIcon),
+                slashColor: ParseColor(theme.MutedSlash),
                 statusText: "SIN MICRO",
+                externalStatusText: "Sin micro",
                 showSlash: false,
                 glowBlur: 18,
                 glowOpacity: 0.30);
@@ -409,12 +447,14 @@ public partial class MainWindow : Window
 
         if (_micController.IsMuted)
         {
-            ApplyTheme(
-                ringCore: Color.FromRgb(255, 92, 112),
-                ringGlow: Color.FromRgb(255, 45, 70),
-                ambientRim: Color.FromArgb(0x66, 0xFF, 0x2D, 0x46),
-                iconFill: Color.FromRgb(255, 214, 220),
+            ApplyStateColors(
+                ringCore: ParseColor(theme.MutedRingCore),
+                ringGlow: ParseColor(theme.MutedRingGlow),
+                ambientRim: ParseColor(theme.MutedRim),
+                iconFill: ParseColor(theme.MutedIcon),
+                slashColor: ParseColor(theme.MutedSlash),
                 statusText: "MUTEADO",
+                externalStatusText: "Silenciado",
                 showSlash: true,
                 glowBlur: 28,
                 glowOpacity: 0.56);
@@ -425,12 +465,14 @@ public partial class MainWindow : Window
         }
         else
         {
-            ApplyTheme(
-                ringCore: Color.FromRgb(102, 255, 180),
-                ringGlow: Color.FromRgb(34, 229, 136),
-                ambientRim: Color.FromArgb(0x55, 0x22, 0xE5, 0x88),
-                iconFill: Color.FromRgb(232, 255, 243),
+            ApplyStateColors(
+                ringCore: ParseColor(theme.ActiveRingCore),
+                ringGlow: ParseColor(theme.ActiveRingGlow),
+                ambientRim: ParseColor(theme.ActiveRim),
+                iconFill: ParseColor(theme.ActiveIcon),
+                slashColor: ParseColor(theme.MutedSlash),
                 statusText: "ACTIVO",
+                externalStatusText: "Activo",
                 showSlash: false,
                 glowBlur: 26,
                 glowOpacity: 0.48);
@@ -448,17 +490,56 @@ public partial class MainWindow : Window
         ButtonSurface.ToolTip = $"{fullName}\nEstado: {stateLabel} ({hotkeyHint})\nClic: Mutear/Desmutear · Arrastrar: Mover · Clic derecho: Opciones";
     }
 
-    private void ApplyTheme(
+    private void ApplyStateColors(
         Color ringCore,
         Color ringGlow,
         Color ambientRim,
         Color iconFill,
+        Color slashColor,
         string statusText,
+        string externalStatusText,
         bool showSlash,
         double glowBlur,
         double glowOpacity)
     {
-        RingCoreEllipse.Stroke = new SolidColorBrush(ringCore);
+        if (IsAuraWaveTheme)
+        {
+            if (!_micController.IsConnected)
+            {
+                RingCoreEllipse.Stroke = new SolidColorBrush(ringCore);
+            }
+            else
+            {
+                LinearGradientBrush ringGrad = new()
+                {
+                    StartPoint = new Point(0.5, 0.0),
+                    EndPoint = new Point(0.5, 1.0)
+                };
+                if (_micController.IsMuted)
+                {
+                    ringGrad.GradientStops.Add(new GradientStop(ParseColor("#FF7A6B"), 0.0));
+                    ringGrad.GradientStops.Add(new GradientStop(ParseColor("#FF4D54"), 1.0));
+                }
+                else
+                {
+                    ringGrad.GradientStops.Add(new GradientStop(ParseColor("#6EFFB8"), 0.0));
+                    ringGrad.GradientStops.Add(new GradientStop(ParseColor("#36E2EB"), 1.0));
+                }
+                RingCoreEllipse.Stroke = ringGrad;
+            }
+
+            ApplyAuraBodyGradient(_micController.IsConnected && _micController.IsMuted);
+
+            AuraOuterThinRing.Stroke = new SolidColorBrush(Color.FromArgb(0x70, ringCore.R, ringCore.G, ringCore.B));
+
+            ExternalStatusText.Text = externalStatusText;
+            ExternalStatusText.Foreground = new SolidColorBrush(ringCore);
+        }
+        else
+        {
+            RingCoreEllipse.Stroke = new SolidColorBrush(ringCore);
+        }
+
         RingGlowEllipse.Stroke = new SolidColorBrush(Color.FromArgb(0xCC, ringGlow.R, ringGlow.G, ringGlow.B));
         AmbientGlowEllipse.Stroke = new SolidColorBrush(ambientRim);
         OuterGlowEffect.Color = ringGlow;
@@ -467,6 +548,15 @@ public partial class MainWindow : Window
         OuterGlowEffect.BlurRadius = glowBlur;
         OuterGlowEffect.Opacity = glowOpacity;
 
+        WaveRing1.Stroke = new SolidColorBrush(ringCore);
+        WaveRing1Glow.Color = ringGlow;
+        WaveRing2.Stroke = new SolidColorBrush(Color.FromArgb(0xD8, ringGlow.R, ringGlow.G, ringGlow.B));
+
+        if (!_micController.IsConnected || _micController.IsMuted)
+        {
+            ResetVoiceWaves();
+        }
+
         SolidColorBrush iconBrush = new(iconFill);
         MicCapsuleShape.Fill = iconBrush;
         MicCradlePath.Stroke = iconBrush;
@@ -474,11 +564,205 @@ public partial class MainWindow : Window
         MicBaseLine.Stroke = iconBrush;
         StatusText.Foreground = iconBrush;
         StatusText.Text = statusText;
+        MicSlashPath.Stroke = new SolidColorBrush(slashColor);
 
         Visibility slashVisibility = showSlash ? Visibility.Visible : Visibility.Collapsed;
         MicSlashPath.Visibility = slashVisibility;
         MicSlashBackdrop.Visibility = slashVisibility;
     }
+
+    private void ApplyAuraBodyGradient(bool isMuted)
+    {
+        RadialGradientBrush bgBrush = new()
+        {
+            Center = new Point(0.5, 0.45),
+            GradientOrigin = new Point(0.45, 0.35),
+            RadiusX = 0.78,
+            RadiusY = 0.78
+        };
+
+        if (isMuted)
+        {
+            bgBrush.GradientStops.Add(new GradientStop(ParseColor("#922A161A"), 0.0));
+            bgBrush.GradientStops.Add(new GradientStop(ParseColor("#9E1E1014"), 0.50));
+            bgBrush.GradientStops.Add(new GradientStop(ParseColor("#B2140A0D"), 1.0));
+        }
+        else
+        {
+            bgBrush.GradientStops.Add(new GradientStop(ParseColor("#92162635"), 0.0));
+            bgBrush.GradientStops.Add(new GradientStop(ParseColor("#9E101D2A"), 0.50));
+            bgBrush.GradientStops.Add(new GradientStop(ParseColor("#B2091119"), 1.0));
+        }
+
+        GlassBody.Background = bgBrush;
+    }
+
+    private void ApplySelectedTheme(string? themeKey)
+    {
+        string normalized = themeKey switch
+        {
+            "CyberNeon" => "CyberNeon",
+            "StealthCarbon" => "StealthCarbon",
+            "FrostLight" => "FrostLight",
+            "SunsetGold" => "SunsetGold",
+            "AuraWave" => "AuraWave",
+            _ => "K688Glass"
+        };
+
+        _settings.Theme = normalized;
+        WidgetTheme theme = GetTheme(normalized);
+        _activeTheme = theme;
+
+        RadialGradientBrush bgBrush = new()
+        {
+            Center = new Point(0.35, 0.28),
+            GradientOrigin = new Point(0.30, 0.22),
+            RadiusX = 0.78,
+            RadiusY = 0.78
+        };
+        bgBrush.GradientStops.Add(new GradientStop(ParseColor(theme.Bg0), 0.0));
+        bgBrush.GradientStops.Add(new GradientStop(ParseColor(theme.Bg1), 0.42));
+        bgBrush.GradientStops.Add(new GradientStop(ParseColor(theme.Bg2), 0.82));
+        bgBrush.GradientStops.Add(new GradientStop(ParseColor(theme.Bg3), 1.0));
+        GlassBody.Background = bgBrush;
+
+        LinearGradientBrush borderBrush = new()
+        {
+            StartPoint = new Point(0.1, 0.0),
+            EndPoint = new Point(0.9, 1.0)
+        };
+        borderBrush.GradientStops.Add(new GradientStop(ParseColor(theme.BorderTop), 0.0));
+        borderBrush.GradientStops.Add(new GradientStop(ParseColor(theme.BorderMid), 0.45));
+        borderBrush.GradientStops.Add(new GradientStop(ParseColor(theme.BorderBottom), 1.0));
+        GlassBody.BorderBrush = borderBrush;
+
+        GlassReflectionPath.Opacity = theme.ReflectionOpacity;
+        InnerBorderEllipse.Stroke = new SolidColorBrush(ParseColor(theme.InnerBorderStroke));
+        RingTrackEllipse.Stroke = new SolidColorBrush(ParseColor(theme.RingTrackStroke));
+        DeviceLabelText.Foreground = new SolidColorBrush(ParseColor(theme.DeviceLabelColor));
+        MicSlashBackdrop.Stroke = new SolidColorBrush(ParseColor(theme.SlashBackdropColor));
+        StatusTextShadow.Opacity = theme.StatusShadowOpacity;
+
+        if (IsAuraWaveTheme)
+        {
+            AuraWaveVisuals.Visibility = Visibility.Visible;
+            ExternalStatusText.Visibility = Visibility.Visible;
+            StatusText.Visibility = Visibility.Collapsed;
+            DeviceLabelText.Visibility = Visibility.Collapsed;
+            MicIconViewbox.Width = 68;
+            MicIconViewbox.Height = 68;
+            CenterContentPanel.Margin = new Thickness(0);
+            GlassBody.BorderThickness = new Thickness(0);
+            Geometry slashGeom = Geometry.Parse("M 9,9 L 39,39");
+            MicSlashPath.Data = slashGeom;
+            MicSlashBackdrop.Data = slashGeom;
+        }
+        else
+        {
+            AuraWaveVisuals.Visibility = Visibility.Collapsed;
+            ExternalStatusText.Visibility = Visibility.Collapsed;
+            StatusText.Visibility = Visibility.Visible;
+            DeviceLabelText.Visibility = Visibility.Visible;
+            MicIconViewbox.Width = 48;
+            MicIconViewbox.Height = 48;
+            CenterContentPanel.Margin = new Thickness(0, 4, 0, 0);
+            GlassBody.BorderThickness = new Thickness(1.8);
+            Geometry slashGeom = Geometry.Parse("M 9,39 L 39,9");
+            MicSlashPath.Data = slashGeom;
+            MicSlashBackdrop.Data = slashGeom;
+        }
+
+        ResetVoiceWaves();
+
+        ThemeK688GlassMenuItem.IsChecked = normalized == "K688Glass";
+        ThemeCyberNeonMenuItem.IsChecked = normalized == "CyberNeon";
+        ThemeStealthCarbonMenuItem.IsChecked = normalized == "StealthCarbon";
+        ThemeFrostLightMenuItem.IsChecked = normalized == "FrostLight";
+        ThemeSunsetGoldMenuItem.IsChecked = normalized == "SunsetGold";
+        ThemeAuraWaveMenuItem.IsChecked = normalized == "AuraWave";
+    }
+
+    private static WidgetTheme GetTheme(string key) => key switch
+    {
+        "AuraWave" => new WidgetTheme(
+            Bg0: "#92162635", Bg1: "#9E101D2A", Bg2: "#A80C1620", Bg3: "#B2091119",
+            BorderTop: "#14FFFFFF", BorderMid: "#08FFFFFF", BorderBottom: "#14FFFFFF",
+            ReflectionOpacity: 0.0,
+            InnerBorderStroke: "#00FFFFFF",
+            RingTrackStroke: "#12FFFFFF",
+            DeviceLabelColor: "#8FA8BC",
+            SlashBackdropColor: "#B0111922",
+            StatusShadowOpacity: 0.55,
+            ActiveRingCore: "#5AFAC4", ActiveRingGlow: "#36E4D8", ActiveRim: "#00000000", ActiveIcon: "#DCE6F0",
+            MutedRingCore: "#FF6B61", MutedRingGlow: "#FF4B4B", MutedRim: "#00000000", MutedIcon: "#CBD5E0", MutedSlash: "#FF6259",
+            DiscRingCore: "#8A9AA8", DiscRingGlow: "#6A7A88", DiscRim: "#00000000", DiscIcon: "#A8B8C6"),
+        "CyberNeon" => new WidgetTheme(
+            Bg0: "#D6281A4A", Bg1: "#E0171030", Bg2: "#EC0D0920", Bg3: "#F2080514",
+            BorderTop: "#B080F6FF", BorderMid: "#44B57AFF", BorderBottom: "#77FF44CC",
+            ReflectionOpacity: 0.90,
+            InnerBorderStroke: "#2E7CE8FF",
+            RingTrackStroke: "#24FFFFFF",
+            DeviceLabelColor: "#A6B8FF",
+            SlashBackdropColor: "#EC0D0920",
+            StatusShadowOpacity: 0.55,
+            ActiveRingCore: "#68F7FF", ActiveRingGlow: "#00D8FF", ActiveRim: "#6600D8FF", ActiveIcon: "#E6FCFF",
+            MutedRingCore: "#FF52D1", MutedRingGlow: "#FF009D", MutedRim: "#70FF009D", MutedIcon: "#FFD8F2", MutedSlash: "#FF52D1",
+            DiscRingCore: "#9498B8", DiscRingGlow: "#6E7399", DiscRim: "#446E7399", DiscIcon: "#B2B7D4"),
+
+        "StealthCarbon" => new WidgetTheme(
+            Bg0: "#E6282B30", Bg1: "#EE1A1C20", Bg2: "#F4101215", Bg3: "#F80A0B0D",
+            BorderTop: "#66FFFFFF", BorderMid: "#22FFFFFF", BorderBottom: "#448A94A0",
+            ReflectionOpacity: 0.35,
+            InnerBorderStroke: "#18FFFFFF",
+            RingTrackStroke: "#1CFFFFFF",
+            DeviceLabelColor: "#8A94A0",
+            SlashBackdropColor: "#F0101215",
+            StatusShadowOpacity: 0.50,
+            ActiveRingCore: "#E2EDF8", ActiveRingGlow: "#7CB4DC", ActiveRim: "#487CB4DC", ActiveIcon: "#F2F6FA",
+            MutedRingCore: "#FF9447", MutedRingGlow: "#FF5E14", MutedRim: "#60FF5E14", MutedIcon: "#FFE2CC", MutedSlash: "#FF9447",
+            DiscRingCore: "#707882", DiscRingGlow: "#525860", DiscRim: "#36525860", DiscIcon: "#8A929C"),
+
+        "FrostLight" => new WidgetTheme(
+            Bg0: "#ECFFFFFF", Bg1: "#E4F0F5FA", Bg2: "#E2DFE8F2", Bg3: "#E6D2DEE9",
+            BorderTop: "#EEFFFFFF", BorderMid: "#88FFFFFF", BorderBottom: "#88AFC4D8",
+            ReflectionOpacity: 0.85,
+            InnerBorderStroke: "#30000000",
+            RingTrackStroke: "#22000000",
+            DeviceLabelColor: "#46586B",
+            SlashBackdropColor: "#E6EEF4FA",
+            StatusShadowOpacity: 0.10,
+            ActiveRingCore: "#10B981", ActiveRingGlow: "#059669", ActiveRim: "#5510B981", ActiveIcon: "#0D5C3E",
+            MutedRingCore: "#EF4444", MutedRingGlow: "#DC2626", MutedRim: "#60EF4444", MutedIcon: "#9F1239", MutedSlash: "#DC2626",
+            DiscRingCore: "#64748B", DiscRingGlow: "#475569", DiscRim: "#4064748B", DiscIcon: "#475569"),
+
+        "SunsetGold" => new WidgetTheme(
+            Bg0: "#D8442632", Bg1: "#E22B1722", Bg2: "#EC1A0E16", Bg3: "#F211080E",
+            BorderTop: "#AAFFE0B2", BorderMid: "#44FFB74D", BorderBottom: "#66FF7043",
+            ReflectionOpacity: 0.85,
+            InnerBorderStroke: "#28FFD180",
+            RingTrackStroke: "#22FFFFFF",
+            DeviceLabelColor: "#E2B89A",
+            SlashBackdropColor: "#EC1A0E16",
+            StatusShadowOpacity: 0.55,
+            ActiveRingCore: "#FFD166", ActiveRingGlow: "#FF9F1C", ActiveRim: "#58FF9F1C", ActiveIcon: "#FFF3D6",
+            MutedRingCore: "#FF4D6D", MutedRingGlow: "#E61C40", MutedRim: "#66E61C40", MutedIcon: "#FFD6DF", MutedSlash: "#FF4D6D",
+            DiscRingCore: "#A88E96", DiscRingGlow: "#7E666E", DiscRim: "#447E666E", DiscIcon: "#C4ACB4"),
+
+        _ => new WidgetTheme(
+            Bg0: "#C43A4652", Bg1: "#D01F2832", Bg2: "#E012171E", Bg3: "#EA0C1016",
+            BorderTop: "#AAFFFFFF", BorderMid: "#44D8F8FF", BorderBottom: "#66A0ECFF",
+            ReflectionOpacity: 1.0,
+            InnerBorderStroke: "#22FFFFFF",
+            RingTrackStroke: "#22FFFFFF",
+            DeviceLabelColor: "#9AB0C4",
+            SlashBackdropColor: "#E610151C",
+            StatusShadowOpacity: 0.50,
+            ActiveRingCore: "#66FFB4", ActiveRingGlow: "#22E588", ActiveRim: "#5522E588", ActiveIcon: "#E8FFF3",
+            MutedRingCore: "#FF5C70", MutedRingGlow: "#FF2D46", MutedRim: "#66FF2D46", MutedIcon: "#FFD6DC", MutedSlash: "#FF5C70",
+            DiscRingCore: "#9AAABA", DiscRingGlow: "#7A8A9C", DiscRim: "#447A8A9C", DiscIcon: "#B0BECC")
+    };
+
+    private static Color ParseColor(string hex) => (Color)ColorConverter.ConvertFromString(hex);
 
     private static string FormatCompactDeviceName(string fullName)
     {
@@ -490,27 +774,85 @@ public partial class MainWindow : Window
         return clean.ToUpperInvariant();
     }
 
+    private void ResetVoiceWaves()
+    {
+        _smoothedPeak = 0;
+        WaveRing1.Opacity = 0;
+        WaveRing1Scale.ScaleX = 1.0;
+        WaveRing1Scale.ScaleY = 1.0;
+
+        WaveRing2.BeginAnimation(OpacityProperty, null);
+        WaveRing2Scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+        WaveRing2Scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+        WaveRing2.Opacity = 0;
+        WaveRing2Scale.ScaleX = 1.0;
+        WaveRing2Scale.ScaleY = 1.0;
+
+        RingCoreEllipse.StrokeThickness = 4.5;
+        RingGlowEllipse.StrokeThickness = 8.5;
+        OuterGlowEffect.BlurRadius = _baseGlowBlur;
+        OuterGlowEffect.Opacity = _baseGlowOpacity;
+    }
+
     private void UpdateVoicePulse()
     {
         if (_isHiddenByHotkey || Visibility != Visibility.Visible) return;
 
         if (!_settings.VoicePulse || !_micController.IsConnected || _micController.IsMuted)
         {
-            if (_smoothedPeak > 0.001)
+            if (_smoothedPeak > 0.001 || WaveRing1.Opacity > 0.001)
             {
-                _smoothedPeak = 0;
-                OuterGlowEffect.BlurRadius = _baseGlowBlur;
-                OuterGlowEffect.Opacity = _baseGlowOpacity;
+                ResetVoiceWaves();
             }
             return;
         }
 
         float rawPeak = _micController.GetPeakLevel();
-        double boosted = Math.Min(1.0, Math.Pow(rawPeak, 0.55) * 1.35);
-        _smoothedPeak = (_smoothedPeak * 0.65) + (boosted * 0.35);
+        double gated = Math.Max(0.0, rawPeak - 0.014);
+        double normalized = Math.Clamp(gated / 0.18, 0.0, 1.0);
+        double energy = normalized > 0 ? Math.Pow(normalized, 0.72) : 0.0;
 
+        _smoothedPeak = energy > _smoothedPeak
+            ? (_smoothedPeak * 0.74) + (energy * 0.26)
+            : (_smoothedPeak * 0.89) + (energy * 0.11);
+
+        if (_smoothedPeak < 0.005 && energy == 0.0)
+        {
+            _smoothedPeak = 0;
+        }
+
+        WaveRing1Scale.ScaleX = 1.0 + (_smoothedPeak * 0.36);
+        WaveRing1Scale.ScaleY = 1.0 + (_smoothedPeak * 0.36);
+        WaveRing1.Opacity = _smoothedPeak > 0.02 ? Math.Min(0.85, 0.15 + (_smoothedPeak * 0.75)) : 0.0;
+
+        RingCoreEllipse.StrokeThickness = 4.5 + (_smoothedPeak * 1.2);
+        RingGlowEllipse.StrokeThickness = 8.5 + (_smoothedPeak * 3.5);
         OuterGlowEffect.BlurRadius = _baseGlowBlur + (_smoothedPeak * 16.0);
-        OuterGlowEffect.Opacity = Math.Clamp(_baseGlowOpacity + (_smoothedPeak * 0.34), 0.25, 0.88);
+        OuterGlowEffect.Opacity = Math.Clamp(_baseGlowOpacity + (_smoothedPeak * 0.32), 0.25, 0.88);
+
+        DateTime now = DateTime.UtcNow;
+        if (_smoothedPeak > 0.12 && (now - _lastRippleUtc).TotalMilliseconds >= 680)
+        {
+            _lastRippleUtc = now;
+            TriggerWaveRipple(_smoothedPeak);
+        }
+    }
+
+    private void TriggerWaveRipple(double intensity)
+    {
+        double clamped = Math.Clamp(intensity, 0.15, 1.0);
+        double targetScale = 1.34 + (clamped * 0.26);
+        double startOpacity = 0.45 + (clamped * 0.40);
+
+        CubicEase ease = new() { EasingMode = EasingMode.EaseOut };
+        Duration duration = new(TimeSpan.FromMilliseconds(1050));
+
+        DoubleAnimation scaleAnim = new(1.02, targetScale, duration) { EasingFunction = ease };
+        DoubleAnimation opacityAnim = new(startOpacity, 0.0, duration) { EasingFunction = ease };
+
+        WaveRing2Scale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleAnim);
+        WaveRing2Scale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnim);
+        WaveRing2.BeginAnimation(OpacityProperty, opacityAnim);
     }
 
     private void AnimateScaleTo(double targetScale, int durationMs)
@@ -583,11 +925,11 @@ public partial class MainWindow : Window
 
     private void ButtonSurface_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
-        if (ButtonSurface.IsMouseCaptured) ButtonSurface.ReleaseMouseCapture();
-
         bool shouldToggle = _isPointerDown && !_didDrag;
         _isPointerDown = false;
         _didDrag = false;
+
+        if (ButtonSurface.IsMouseCaptured) ButtonSurface.ReleaseMouseCapture();
 
         if (shouldToggle)
         {
@@ -663,6 +1005,12 @@ public partial class MainWindow : Window
     private void VoicePulseMenuItem_Click(object sender, RoutedEventArgs e)
     {
         _settings.VoicePulse = VoicePulseMenuItem.IsChecked;
+        _micController.EnableMeterStream = _settings.VoicePulse;
+        _micController.RefreshMeterStream();
+        if (!_settings.VoicePulse)
+        {
+            ResetVoiceWaves();
+        }
         SaveSettings();
     }
 
@@ -672,6 +1020,16 @@ public partial class MainWindow : Window
         UpdateMuteHotkeyRegistration();
         UpdateVisualState();
         SaveSettings();
+    }
+
+    private void ThemeMenuItem_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem item && item.Tag is string themeKey)
+        {
+            ApplySelectedTheme(themeKey);
+            UpdateVisualState();
+            SaveSettings();
+        }
     }
 
     private void OpacitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
